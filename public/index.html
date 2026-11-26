@@ -366,6 +366,19 @@ html,body{overflow-x:hidden;max-width:100%}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
 .trbtn{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:6px 12px;border-radius:99px;border:1px solid var(--border);background:var(--card);color:var(--accent);font-size:13px;font-weight:600;cursor:pointer;min-height:32px}.trbtn[disabled]{opacity:.6}
 .bico{margin-left:3px;font-size:13px}.brow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.bchip{border:1px solid var(--border);background:var(--card);border-radius:99px;padding:4px 10px;font-size:12.5px;font-weight:600;color:var(--text);cursor:pointer;min-height:28px}
+
+/* tour + help (tour.js) */
+#tsTour{position:fixed;inset:0;z-index:9999;display:none}
+#tsTour.on{display:block}
+.tsbox{position:fixed;box-shadow:0 0 0 3px #fff,0 0 0 9999px rgba(8,10,14,.66);transition:all .3s;pointer-events:none}
+.tsbub{position:fixed;background:#12141A;color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 14px 36px rgba(0,0,0,.35);font-family:Inter,"Noto Sans TC","Noto Sans JP",system-ui,sans-serif}
+.tsbub b{display:block;font-size:16px;margin:4px 0 4px}.tsbub p{font-size:13.5px;line-height:1.5;opacity:.88;margin-bottom:10px}
+.tsrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tsstep{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.6}
+.tslink{background:none;border:0;color:#fff;opacity:.6;font-size:13px}
+.tsdots{display:flex;gap:4px}.tsdots i{width:14px;height:4px;border-radius:2px;background:rgba(255,255,255,.25)}.tsdots i.on{background:#fff}
+.tsbtn{background:#fff;color:#12141A;font-weight:600;font-size:13px;padding:8px 14px;border-radius:10px;border:0}
+.tsbtn2{background:transparent;color:#fff;font-size:13px;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.3);margin-right:6px}
 </style>
 </head>
 <body>
@@ -1609,7 +1622,7 @@ function keySheet(){if(window.TS_SERVER)return sheet(()=>`<h3>Scan engine</h3><d
  <label class="lbl">OpenRouter key → GPT-5.4-mini (fastest)</label><input id="k" class="field" type="password" placeholder="sk-or-…" value="${esc(S.key)}" autocomplete="off">
  <div class="muted xs" style="margin-top:6px">Saved only in this browser on this device. Works when you open the downloaded file in Chrome. Inside the Claude link, outside connections are blocked — leave this empty there and the built-in Claude engine is used.</div>
  <div class="row" style="margin-top:14px"><button class="btn sec2" style="flex:1" onclick="S.key='';LS.set('key','');closeSheet();toast('Key removed')">Remove key</button><button class="btn pri" style="flex:1" onclick="S.key=$('k').value.trim();LS.set('key',S.key);closeSheet();toast(S.key?'GPT-5.4-mini ready':'No key')">Save</button></div>`)}
-function resetProto(){try{['onboarded','interests','myitems','toggles','signedIn','anon','avatar','bg','tips','aiok','goals','age','blocked'].forEach(k=>localStorage.removeItem('ts_'+k))}catch(e){}location.reload()}
+function resetProto(){try{['onboarded','interests','myitems','toggles','signedIn','anon','avatar','bg','tips','aiok','goals','age','blocked','tour1'].forEach(k=>localStorage.removeItem('ts_'+k))}catch(e){}location.reload()}
 
 /* ===================== BOOT ===================== */
 if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>S.toggles.auto&&render());
@@ -1619,5 +1632,6 @@ render(true);maybeInstall();
 </script>
 <script src="vendor/supabase.js"></script>
 <script src="live.js"></script>
+<script src="tour.js"></script>
 </body>
 </html>
