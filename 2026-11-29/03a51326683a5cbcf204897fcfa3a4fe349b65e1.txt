@@ -1,0 +1,10 @@
+repo: BlulumaHQ/toyscope-app
+commit: 03a51326683a5cbcf204897fcfa3a4fe349b65e1
+tree: d07b79bdd42416d8978d3103154bd34f39d70f82
+commit_time: 2026-11-29T08:39:27-07:00
+recorded_utc: 2026-11-29T15:39:43Z
+run: https://github.com/BlulumaHQ/toyscope-app/actions/runs/46279642350
+message: 加入存證 workflow：每次推送記錄 commit 指紋並蓋 OpenTimestamps 時間章
+files:
+   .github/workflows/evidence.yml | 58 ++++++++++++++++++++++++++++++++++++++++++
+   1 file changed, 58 insertions(+)
