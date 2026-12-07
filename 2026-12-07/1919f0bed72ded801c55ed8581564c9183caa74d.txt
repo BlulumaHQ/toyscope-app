@@ -1,0 +1,11 @@
+repo: BlulumaHQ/toyscope-app
+commit: 1919f0bed72ded801c55ed8581564c9183caa74d
+tree: 375ddaa2a6dd38255e8467a3f6036246036576bc
+commit_time: 2026-12-06T23:08:53-07:00
+recorded_utc: 2026-12-07T06:09:11Z
+run: https://github.com/BlulumaHQ/toyscope-app/actions/runs/47761521341
+message: Let owners edit scan results and their own toys
+files:
+   public/index.html | 37 ++++++++++++++++++++++++++-----------
+   public/live.js    |  6 ++++++
+   2 files changed, 32 insertions(+), 11 deletions(-)
