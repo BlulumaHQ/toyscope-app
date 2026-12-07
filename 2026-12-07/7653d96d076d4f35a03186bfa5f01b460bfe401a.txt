@@ -1,0 +1,11 @@
+repo: BlulumaHQ/toyscope-app
+commit: 7653d96d076d4f35a03186bfa5f01b460bfe401a
+tree: d56a39bad10362198307ba6f0cfb8e029b2b9c5f
+commit_time: 2026-12-06T22:40:48-07:00
+recorded_utc: 2026-12-07T05:40:59Z
+run: https://github.com/BlulumaHQ/toyscope-app/actions/runs/47758088725
+message: Scanner: ask guests to sign in before scanning and resume with the same photos
+files:
+   public/index.html |  4 ++--
+   public/live.js    | 12 +++++++++++-
+   2 files changed, 13 insertions(+), 3 deletions(-)
