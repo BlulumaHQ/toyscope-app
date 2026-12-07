@@ -643,6 +643,10 @@
   (async function boot() {
     const { data: { session } } = await sb.auth.getSession();
     window._tok = session ? session.access_token : null;
+    // usage tracking in the shared Bluluma member hub (who actually uses the app)
+    const hubTouch = () => { if (window._tok && document.visibilityState === 'visible') sb.rpc('hub_touch', { p_app: 'toyscope' }).then(() => {}, () => {}); };
+    hubTouch(); setInterval(hubTouch, 10 * 60 * 1000);
+    sb.auth.onAuthStateChange((e) => { if (e === 'SIGNED_IN') setTimeout(hubTouch, 500); });
     if (session && (await loadMe())) await loadMine();
     if (me && LS.get('oauthAfter', 0)) { LS.set('oauthAfter', 0); S.sheet = null; }
     if (me) { S.onboarded = true; LS.set('onboarded', true); S.stack = S.stack.filter(x => x.s !== 'welcome'); }
