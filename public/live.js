@@ -618,7 +618,17 @@
     return _me(p);
   };
   const _go = window.go;
-  window.go = function (s, p) { if (s === 'profile' && p && isUuid(p.id)) loadProfileExtras(p.id); return _go(s, p); };
+  /* ---------- scanner needs an account: ask before the camera opens, resume after sign-in ---------- */
+  L.scanSignIn = function (after) { S.after = after || null; S._auth = null; window.signup('Sign in to scan'); };
+  L.resumeScan = function () {
+    if (!S.shots.front && S._lastShots && S._lastShots.front) S.shots = S._lastShots;
+    if (cur().s !== 'scan') S.stack.push({ s: 'scan' });
+    render();
+    if (S.shots.front) identifyShots();
+  };
+  const _id2 = window.identifyShots2;
+  window.identifyShots2 = function () { if (!S.signedIn) return L.scanSignIn(L.resumeScan); return _id2(); };
+  window.go = function (s, p) { if (s === 'scan' && !S.signedIn) return L.scanSignIn(() => _go('scan')); if (s === 'profile' && p && isUuid(p.id)) loadProfileExtras(p.id); return _go(s, p); };
   const _tab = window.tab;
   window.tab = function (n) { _tab(n); if (n === 'notifs' && me) loadInbox().then(() => { if (cur().s === 'notifs') render(); }); };
 

@@ -1043,7 +1043,7 @@ async function startScan(dataUrl,blob,demo,extra){extra=extra||[];
  clearInterval(scanTimer);stopPlay();
  if(cur().s!=='scanning')return;
  S.stack.pop();
- if(err){if(!demo&&S._lastShots&&S._lastShots.front){S.shots=S._lastShots;S.stack.push({s:'scan'})}render();return sheet(()=>`<h3>Scan didn’t finish</h3><div class="muted small" style="margin:6px 0 14px">${esc(err.message||err)} Your photos are still here.</div>${S.shots.front?`<button class="btn pri full" onclick="closeSheet();identifyShots()">Try again</button><button class="btn full" style="margin-top:8px" onclick="closeSheet()">Retake photos</button>`:`<button class="btn pri full" onclick="closeSheet()">OK</button>`}`)}
+ if(err){if(!demo&&S._lastShots&&S._lastShots.front){S.shots=S._lastShots;S.stack.push({s:'scan'})}render();return sheet(()=>`<h3>Scan didn’t finish</h3><div class="muted small" style="margin:6px 0 14px">${esc(err.message||err)} Your photos are still here.</div>${S.shots.front&&err.auth&&window.LIVE?`<button class="btn pri full" onclick="closeSheet();LIVE.scanSignIn(LIVE.resumeScan)">Sign in to scan</button><button class="btn full" style="margin-top:8px" onclick="closeSheet()">Retake photos</button>`:S.shots.front?`<button class="btn pri full" onclick="closeSheet();identifyShots()">Try again</button><button class="btn full" style="margin-top:8px" onclick="closeSheet()">Retake photos</button>`:`<button class="btn pri full" onclick="closeSheet()">OK</button>`}`)}
  r.ms=performance.now()-t0;r.img=demo?null:dataUrl;r.extra=extra.map(x=>({label:x.label,dataUrl:x.dataUrl}));r.engine=demo?'Demo result':engineLabel();
  S.scansToday++;if(!S.signedIn){S.anon++;LS.set('anon',S.anon)}r.when='Just now';r.fresh=!demo;S.recent.unshift(r);S.recent=S.recent.slice(0,20);S.lastResult=r;go('result');
 }
@@ -1070,7 +1070,7 @@ async function serverIdentify(engine,images){
  scanAbort=new AbortController();const lim=engine==='accurate'?25000:25000;const to=setTimeout(()=>scanAbort.abort(),lim);let res;
  try{res=await fetch('/api/identify',{method:'POST',signal:scanAbort.signal,headers:{'Content-Type':'application/json','X-ToyScope':'1',...(window._tok?{Authorization:'Bearer '+window._tok}:{})},body:JSON.stringify({engine,lang:S.lang,images})})}
  catch(e){clearTimeout(to);throw new Error(e.name==='AbortError'?'timeout':'No connection. Check your internet and try again.')}
- if(!res.ok){clearTimeout(to);if(res.status===429)throw new Error('Too many scans in a minute. Please wait a moment and try again.');const j=await res.json().catch(()=>({}));throw new Error(j.error||('Server error '+res.status))}
+ if(!res.ok){clearTimeout(to);const j=await res.json().catch(()=>({}));if(res.status===401){const e=new Error('Sign in to scan.');e.auth=true;throw e}if(res.status===429)throw new Error(j.error||'Too many scans in a minute. Please wait a moment and try again.');throw new Error(j.error||('Server error '+res.status))}
  const rd=res.body.getReader(),dec=new TextDecoder();let buf='',out='';
  try{while(true){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let k;
   while((k=buf.indexOf('\n'))>=0){const line=buf.slice(0,k).trim();buf=buf.slice(k+1);if(!line.startsWith('data:'))continue;const d=line.slice(5).trim();if(d==='[DONE]')continue;
