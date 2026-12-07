@@ -364,6 +364,12 @@
       else toast('Listing is live, but a photo didn’t upload. Edit the listing to try again.');
     }
   };
+  L.itemEdit = async function (id) {
+    const it = item(id); if (!it || !me || it.owner !== 'me') return;
+    const row = rowFrom(it); delete row.id; delete row.owner_id;
+    const { error } = await sb.from('items').update(row).eq('id', id);
+    if (error) toast('Couldn’t save: ' + errMsg(error));
+  };
   L.itemUpdate = async function (id) {
     const it = item(id); if (!it || !me || it.owner !== 'me') return;
     const { error } = await sb.from('items').update({ status: it.status === 'saved' ? 'private' : it.status, ai: Object.assign({}, it.ai || {}, { _st: it.status }) }).eq('id', id);
