@@ -1,0 +1,10 @@
+repo: BlulumaHQ/toyscope-app
+commit: 05455bb3de02f605f534fb5805fc3d837a3f8889
+tree: 136cf06d3982205c3ac2cfef9d560c68538093ef
+commit_time: 2026-12-08T22:18:45-07:00
+recorded_utc: 2026-12-09T05:18:56Z
+run: https://github.com/BlulumaHQ/toyscope-app/actions/runs/48235049166
+message: Sign-in: email + password by default (account created instantly, no code); email code kept as fallback
+files:
+   public/live.js | 25 +++++++++++++++++++++++--
+   1 file changed, 23 insertions(+), 2 deletions(-)
