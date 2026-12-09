@@ -196,7 +196,7 @@
   const _signupBlocked = window.signupBlocked;
   window.signup = function (title) {
     if (S.blocked) return _signupBlocked();
-    S._auth = S._auth || { step: 'email', email: '', busy: false, title: title || 'Sign in or create an account' };
+    S._auth = S._auth || { step: 'pw', email: '', busy: false, title: title || 'Sign in or create an account' };
     sheet(() => {
       const A = S._auth;
       const head = `<div style="text-align:center;padding-top:4px"><div class="logo" style="font-size:26px">Toy<b>Scope</b></div><h3 style="margin-top:8px">${esc(A.title)}</h3></div>`;
@@ -206,9 +206,15 @@
         <button class="btn full" style="margin-top:6px" onclick="S._auth.step='email';render()">Use a different email</button>`;
       const g = OAUTH.google ? `<button class="btn full gbtn" style="margin:4px 0 6px" onclick="LIVE.oauth('google')"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>Continue with Google</span></button>
         <div class="orline"><span>or</span></div>` : '';
-      return head + g + `<div class="muted small" style="text-align:center;margin:4px 0 14px">No password. We email you a one-time code.</div>
+      if (A.step === 'email') return head + g + `<div class="muted small" style="text-align:center;margin:4px 0 14px">We’ll email you a one-time code.</div>
         <input id="em" class="field" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" value="${esc(A.email)}" onkeydown="if(event.key==='Enter')LIVE.sendCode()">
         <button class="btn pri full" style="margin-top:12px" ${A.busy ? 'disabled' : ''} onclick="LIVE.sendCode()">${A.busy ? 'Sending…' : 'Email me a code'}</button>
+        <button class="btn full" style="margin-top:6px" onclick="S._auth.step='pw';render()">Use email and password</button>`;
+      return head + g + `<div class="muted small" style="text-align:center;margin:4px 0 14px">New here? The same form creates your account right away.</div>
+        <input id="em" class="field" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" value="${esc(A.email)}">
+        <input id="pw" class="field" type="password" autocomplete="current-password" placeholder="Password (6+ characters)" style="margin-top:8px" onkeydown="if(event.key==='Enter')LIVE.pwLogin()">
+        <button class="btn pri full" style="margin-top:12px" ${A.busy ? 'disabled' : ''} onclick="LIVE.pwLogin()">${A.busy ? 'One moment…' : 'Continue'}</button>
+        <button class="btn full" style="margin-top:6px" onclick="S._auth.step='email';render()">Sign in with an email code instead</button>
         <div class="muted xs" style="text-align:center;margin-top:12px">You must be 13 or older. ${legalLink('terms', 'Terms')} · ${legalLink('privacy', 'Privacy')}</div>`;
     });
   };
@@ -221,6 +227,21 @@
     if (!me || LS.get('welcomed_' + me.id, false)) return;
     fetch('/api/welcome', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-ToyScope': '1', Authorization: 'Bearer ' + (window._tok || '') }, body: JSON.stringify({ lang: S.lang }) })
       .then(r => r.json()).then(d => { if (d && (d.ok || d.reason !== 'email_off')) LS.set('welcomed_' + me.id, true); }).catch(() => {});
+  };
+  L.pwLogin = async function () {
+    const A = S._auth; if (A.busy) return;
+    const email = ($('em').value || '').trim().toLowerCase(); const password = $('pw').value || '';
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('Enter a valid email');
+    if (password.length < 6) return toast('Password needs at least 6 characters');
+    A.email = email; S._lastEmail = email; A.busy = true; render();
+    const r1 = await sb.auth.signInWithPassword({ email, password });
+    if (!r1.error) { A.busy = false; S._auth = null; return afterSignIn(); }
+    const r2 = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + '/' } });
+    A.busy = false;
+    if (!r2.error && r2.data && r2.data.session) { S._auth = null; return afterSignIn(); }
+    render();
+    if (r2.error && /already|exist/i.test((r2.error.code || '') + ' ' + r2.error.message)) return toast('Wrong password. If you used an email code before, choose “Sign in with an email code”.');
+    toast(r2.error ? errMsg(r2.error) : 'Could not sign in. Try again.');
   };
   L.sendCode = async function () {
     const A = S._auth; const email = ($('em').value || '').trim().toLowerCase();
