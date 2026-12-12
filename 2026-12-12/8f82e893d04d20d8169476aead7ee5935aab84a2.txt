@@ -1,0 +1,10 @@
+repo: BlulumaHQ/toyscope-app
+commit: 8f82e893d04d20d8169476aead7ee5935aab84a2
+tree: 3fed162d19eb5f68c37c114e2c763c8f7ec2023e
+commit_time: 2026-12-12T03:01:12-07:00
+recorded_utc: 2026-12-12T10:01:24Z
+run: https://github.com/BlulumaHQ/toyscope-app/actions/runs/48960833853
+message: UI check: phone frame fits short laptop windows, Saved folders grid no longer overflows, larger See all tap area
+files:
+   public/index.html | 6 +++---
+   1 file changed, 3 insertions(+), 3 deletions(-)
