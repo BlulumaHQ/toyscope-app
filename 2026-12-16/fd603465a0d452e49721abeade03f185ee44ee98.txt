@@ -1,0 +1,11 @@
+repo: BlulumaHQ/toyscope-app
+commit: fd603465a0d452e49721abeade03f185ee44ee98
+tree: 3edf784fb0bb7a55b5bc99935b6e8e234b480b63
+commit_time: 2026-12-16T14:49:33-07:00
+recorded_utc: 2026-12-16T21:49:49Z
+run: https://github.com/BlulumaHQ/toyscope-app/actions/runs/49913457919
+message: docs: add STATUS.md and DECISIONS.md
+files:
+   DECISIONS.md | 29 +++++++++++++++++++++++++++++
+   STATUS.md    | 35 +++++++++++++++++++++++++++++++++++
+   2 files changed, 64 insertions(+)
