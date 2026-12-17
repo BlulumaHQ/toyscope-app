@@ -1,0 +1,11 @@
+repo: BlulumaHQ/toyscope-app
+commit: 79919c1d423f8e1290397bac60acf8e6240e20ac
+tree: 3b6416894e203e797b61fb83be17edfb622de3a4
+commit_time: 2026-12-17T14:47:52-07:00
+recorded_utc: 2026-12-17T21:48:05Z
+run: https://github.com/BlulumaHQ/toyscope-app/actions/runs/50165604853
+message: Report uncaught errors to the member hub (hub_log_error)
+files:
+   public/error-report.js | 47 +++++++++++++++++++++++++++++++++++++++++++++++
+   public/index.html      |  1 +
+   2 files changed, 48 insertions(+)
