@@ -1,0 +1,10 @@
+repo: BlulumaHQ/toyscope-app
+commit: dc2b0803e38f4b4c55ed976ac3eb0ae5fe3df392
+tree: da50be9ad7a60bb66e7e717be978267db6f2fde2
+commit_time: 2026-12-17T14:51:35-07:00
+recorded_utc: 2026-12-17T21:51:47Z
+run: https://github.com/BlulumaHQ/toyscope-app/actions/runs/50166296031
+message: Error report: 10/min cap, drop send lock so distinct errors are not lost
+files:
+   public/error-report.js | 15 +++++++++------
+   1 file changed, 9 insertions(+), 6 deletions(-)
