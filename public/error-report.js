@@ -7,25 +7,27 @@
   var URL_ = "https://deknzrajghaatahmdrwn.supabase.co/rest/v1/rpc/hub_log_error";
   var KEY = "sb_publishable_xOp7aSByxfPuyojXVo6-kg_F-aF4MB0";
   var seen = new Map();
-  var sending = false;
+  var stamps = [];
   function clean(u) { return String(u || "").split(/[?#]/)[0]; }
   function send(kind, msg) {
     try {
       msg = String(msg || "").slice(0, 500);
-      if (!msg || sending) return;
+      if (!msg) return;
       var now = Date.now();
       if (seen.size > 200) { seen.forEach(function (t, k) { if (now - t > 60000) seen.delete(k); }); }
       var last = seen.get(msg);
       if (last && now - last < 60000) return;
       seen.set(msg, now);
-      sending = true;
+      stamps = stamps.filter(function (t) { return now - t < 60000; });
+      if (stamps.length >= 10) return; // hard cap: 10 reports a minute
+      stamps.push(now);
       fetch(URL_, {
         method: "POST",
         keepalive: true,
         headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" },
         body: JSON.stringify({ p_app: APP, p_kind: kind, p_message: msg, p_url: location.pathname, p_ua: navigator.userAgent })
-      }).catch(function () {}).then(function () { sending = false; }, function () { sending = false; });
-    } catch (e) { sending = false; }
+      }).catch(function () {});
+    } catch (e) {}
   }
   window.addEventListener("error", function (ev) {
     try {
@@ -40,7 +42,8 @@
       var r = ev && ev.reason;
       var m = r && r.message ? r.message : (typeof r === "string" ? r : "unhandled rejection");
       var st = r && r.stack ? String(r.stack).split("\n").filter(function (l) { return /:\d+:\d+/.test(l); })[0] : "";
-      var w = st ? clean(st.replace(/^.*?(https?:\/\/[^\s)]+).*$/, "$1")) + (st.match(/:(\d+):\d+\)?\s*$/) ? ":" + st.match(/:(\d+):\d+\)?\s*$/)[1] : "") : "";
+      var hit = st ? st.match(/(https?:\/\/[^\s)]+?):(\d+):\d+/) : null;
+      var w = hit ? clean(hit[1]) + ":" + hit[2] : "";
       send("promise", m + (w ? " @ " + w : ""));
     } catch (e) {}
   });
