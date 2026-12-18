@@ -1,0 +1,12 @@
+repo: BlulumaHQ/toyscope-app
+commit: 63f81b9a335580c3fc0fed4f23b4f1dccad8ca79
+tree: b1d3bd89198149131915d056b7b508a9ec932074
+commit_time: 2026-12-18T14:47:31-07:00
+recorded_utc: 2026-12-18T21:51:13Z
+run: https://github.com/BlulumaHQ/toyscope-app/actions/runs/50395204515
+message: 存證：推上 main 後自動截正式站畫面，SHA-256 一起蓋時間章
+files:
+   .github/workflows/evidence.yml | 33 +++++++++++++++++++++++++++++++++
+   1 file changed, 33 insertions(+)
+screenshots_sha256 (app.toyscope.app, taken after this push):
+  43cf6a516b5770e73ef0e12130814cc1df510e76db18c57749fb923355766598  home.jpg
