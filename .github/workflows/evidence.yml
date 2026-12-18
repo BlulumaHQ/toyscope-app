@@ -1,4 +1,5 @@
 # 存證：每次推到 main，就把這個 commit 的指紋記到 evidence 分支，
+# 連同正式站的截圖（公開首頁，未登入的畫面）和截圖的 SHA-256 一起，
 # 並用 OpenTimestamps（錨定在比特幣區塊鏈）蓋時間章。之後的推送會順便把舊的時間章升級成完整證明。
 name: 存證 Evidence
 on:
@@ -19,6 +20,33 @@ jobs:
           fetch-depth: 2
       - name: Install OpenTimestamps
         run: pip install --quiet opentimestamps-client
+      # 截圖失敗不影響存證：沒有截圖時照樣記錄 commit 並蓋章。
+      - name: Screenshot live site
+        continue-on-error: true
+        timeout-minutes: 8
+        run: |
+          sleep 180   # 等 Netlify 部署完
+          mkdir -p /tmp/shots /tmp/pw && cd /tmp/pw
+          npm init -y >/dev/null
+          npm i --silent playwright@1.49.1
+          npx playwright install --with-deps chromium >/dev/null
+          cat > shot.cjs <<'JS'
+          const { chromium } = require("playwright");
+          (async () => {
+            const b = await chromium.launch();
+            const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
+            for (const [name, path] of [["home", "/"]]) {
+              try {
+                const r = await p.goto("https://app.toyscope.app" + path, { waitUntil: "load", timeout: 45000 });
+                if (!r || !r.ok()) throw new Error("HTTP " + (r && r.status()));
+                await p.waitForTimeout(5000);
+                await p.screenshot({ path: `/tmp/shots/${name}.jpg`, type: "jpeg", quality: 70 });
+              } catch (e) { console.log(`::warning::${name} 截圖失敗：${e.message}`); }
+            }
+            await b.close();
+          })();
+          JS
+          node shot.cjs
       - name: Record and stamp
         run: |
           set -e
@@ -35,6 +63,8 @@ jobs:
             echo "message: $(git log -1 --format=%s)"
             echo "files:"
             git show --stat --format= HEAD | sed 's/^/  /'
+            echo "screenshots_sha256 (app.toyscope.app, taken after this push):"
+            (cd /tmp/shots 2>/dev/null && sha256sum *.jpg 2>/dev/null | sed 's/^/  /') || echo "  none"
           } > "$REC"
           git config user.name "Bluluma Evidence Bot"
           git config user.email "sony@bluluma.com"
@@ -48,6 +78,9 @@ jobs:
           fi
           mkdir -p "$D"
           cp "$REC" "$D/"
+          for f in /tmp/shots/*.jpg; do
+            [ -e "$f" ] && cp "$f" "$D/$SHA-$(basename "$f")"
+          done
           ots stamp "$D/$SHA.txt" || echo "stamp failed, will retry next push"
           for f in $(find . -name '*.ots' -not -path './.git/*'); do
             ots upgrade "$f" >/dev/null 2>&1 || true
