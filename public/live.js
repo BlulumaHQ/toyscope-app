@@ -196,26 +196,26 @@
   const _signupBlocked = window.signupBlocked;
   window.signup = function (title) {
     if (S.blocked) return _signupBlocked();
-    S._auth = S._auth || { step: 'pw', email: '', busy: false, title: title || 'Sign in or create an account' };
+    S._auth = S._auth || { step: 'pw', email: '', busy: false, title: title || rs('au_title') };
     sheet(() => {
       const A = S._auth;
       const head = `<div style="text-align:center;padding-top:4px"><div class="logo" style="font-size:26px">Toy<b>Scope</b></div><h3 style="margin-top:8px">${esc(A.title)}</h3></div>`;
-      if (A.step === 'code') return head + `<div class="muted small" style="text-align:center;margin:4px 0 14px">We emailed a 6-digit code to <b>${esc(A.email)}</b>. It can take a minute — check spam too.</div>
-        <input id="otp" class="field" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Code" style="text-align:center;font-size:22px;letter-spacing:.3em" oninput="if(this.value.replace(/\\D/g,'').length===(window.OTP_LEN||6))LIVE.verifyCode()">
-        <button class="btn pri full" style="margin-top:12px" ${A.busy ? 'disabled' : ''} onclick="LIVE.verifyCode()">${A.busy ? 'Checking…' : 'Continue'}</button>
-        <button class="btn full" style="margin-top:6px" onclick="S._auth.step='email';render()">Use a different email</button>`;
-      const g = OAUTH.google ? `<button class="btn full gbtn" style="margin:4px 0 6px" onclick="LIVE.oauth('google')"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>Continue with Google</span></button>
-        <div class="orline"><span>or</span></div>` : '';
-      if (A.step === 'email') return head + g + `<div class="muted small" style="text-align:center;margin:4px 0 14px">We’ll email you a one-time code.</div>
+      if (A.step === 'code') return head + `<div class="muted small" style="text-align:center;margin:4px 0 14px">${rs('au_sent', { e: '<b>' + esc(A.email) + '</b>' })}</div>
+        <input id="otp" class="field" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="${rs('au_code')}" style="text-align:center;font-size:22px;letter-spacing:.3em" oninput="if(this.value.replace(/\\D/g,'').length===(window.OTP_LEN||6))LIVE.verifyCode()">
+        <button class="btn pri full" style="margin-top:12px" ${A.busy ? 'disabled' : ''} onclick="LIVE.verifyCode()">${rs(A.busy ? 'au_check' : 'ct')}</button>
+        <button class="btn full" style="margin-top:6px" onclick="S._auth.step='email';render()">${rs('au_other')}</button>`;
+      const g = OAUTH.google ? `<button class="btn full gbtn" style="margin:4px 0 6px" onclick="LIVE.oauth('google')"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>${rs('au_google')}</span></button>
+        <div class="orline"><span>${rs('au_or')}</span></div>` : '';
+      if (A.step === 'email') return head + g + `<div class="muted small" style="text-align:center;margin:4px 0 14px">${rs('au_otp')}</div>
         <input id="em" class="field" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" value="${esc(A.email)}" onkeydown="if(event.key==='Enter')LIVE.sendCode()">
-        <button class="btn pri full" style="margin-top:12px" ${A.busy ? 'disabled' : ''} onclick="LIVE.sendCode()">${A.busy ? 'Sending…' : 'Email me a code'}</button>
-        <button class="btn full" style="margin-top:6px" onclick="S._auth.step='pw';render()">Use email and password</button>`;
-      return head + g + `<div class="muted small" style="text-align:center;margin:4px 0 14px">New here? The same form creates your account right away.</div>
+        <button class="btn pri full" style="margin-top:12px" ${A.busy ? 'disabled' : ''} onclick="LIVE.sendCode()">${rs(A.busy ? 'au_sending' : 'au_emailme')}</button>
+        <button class="btn full" style="margin-top:6px" onclick="S._auth.step='pw';render()">${rs('au_usepw')}</button>`;
+      return head + g + `<div class="muted small" style="text-align:center;margin:4px 0 14px">${rs('au_new')}</div>
         <input id="em" class="field" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" value="${esc(A.email)}">
-        <input id="pw" class="field" type="password" autocomplete="current-password" placeholder="Password (6+ characters)" style="margin-top:8px" onkeydown="if(event.key==='Enter')LIVE.pwLogin()">
-        <button class="btn pri full" style="margin-top:12px" ${A.busy ? 'disabled' : ''} onclick="LIVE.pwLogin()">${A.busy ? 'One moment…' : 'Continue'}</button>
-        <button class="btn full" style="margin-top:6px" onclick="S._auth.step='email';render()">Sign in with an email code instead</button>
-        <div class="muted xs" style="text-align:center;margin-top:12px">You must be 13 or older. ${legalLink('terms', 'Terms')} · ${legalLink('privacy', 'Privacy')}</div>`;
+        <input id="pw" class="field" type="password" autocomplete="current-password" placeholder="${rs('au_pwph')}" style="margin-top:8px" onkeydown="if(event.key==='Enter')LIVE.pwLogin()">
+        <button class="btn pri full" style="margin-top:12px" ${A.busy ? 'disabled' : ''} onclick="LIVE.pwLogin()">${rs(A.busy ? 'au_wait' : 'ct')}</button>
+        <button class="btn full" style="margin-top:6px" onclick="S._auth.step='email';render()">${rs('au_usecode')}</button>
+        <div class="muted xs" style="text-align:center;margin-top:12px">${rs('au_13')} ${legalLink('terms', rs('terms'))} · ${legalLink('privacy', rs('privacyS'))}</div>`;
     });
   };
   L.oauth = async function (provider) {
@@ -231,8 +231,8 @@
   L.pwLogin = async function () {
     const A = S._auth; if (A.busy) return;
     const email = ($('em').value || '').trim().toLowerCase(); const password = $('pw').value || '';
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('Enter a valid email');
-    if (password.length < 6) return toast('Password needs at least 6 characters');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast(rs('au_bademail'));
+    if (password.length < 6) return toast(rs('au_shortpw'));
     A.email = email; S._lastEmail = email; A.busy = true; render();
     const r1 = await sb.auth.signInWithPassword({ email, password });
     if (!r1.error) { A.busy = false; S._auth = null; return afterSignIn(); }
@@ -240,53 +240,53 @@
     A.busy = false;
     if (!r2.error && r2.data && r2.data.session) { S._auth = null; return afterSignIn(); }
     render();
-    if (r2.error && /already|exist/i.test((r2.error.code || '') + ' ' + r2.error.message)) return toast('Wrong password. If you used an email code before, choose “Sign in with an email code”.');
-    toast(r2.error ? errMsg(r2.error) : 'Could not sign in. Try again.');
+    if (r2.error && /already|exist/i.test((r2.error.code || '') + ' ' + r2.error.message)) return toast(rs('au_wrongpw'));
+    toast(r2.error ? errMsg(r2.error) : rs('au_fail'));
   };
   L.sendCode = async function () {
     const A = S._auth; const email = ($('em').value || '').trim().toLowerCase();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('Enter a valid email');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast(rs('au_bademail'));
     A.email = email; S._lastEmail = email; A.busy = true; render();
     const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
     A.busy = false;
-    if (error) { render(); return toast(/rate|limit|seconds/i.test(error.message) ? 'Please wait a minute before asking for another code' : errMsg(error)); }
+    if (error) { render(); return toast(/rate|limit|seconds/i.test(error.message) ? rs('au_waitmin') : errMsg(error)); }
     A.step = 'code'; render(); setTimeout(() => { const o = $('otp'); if (o) o.focus(); }, 100);
   };
   L.verifyCode = async function () {
     const A = S._auth; if (A.busy) return; const token = ($('otp').value || '').replace(/\D/g, '');
-    if (token.length < 6 || token.length > 8) return toast('Enter the code from your email');
+    if (token.length < 6 || token.length > 8) return toast(rs('au_entercode'));
     A.busy = true; render();
     const { error } = await sb.auth.verifyOtp({ email: A.email, token, type: 'email' });
     A.busy = false;
-    if (error) { render(); return toast('That code didn’t work. Check it or ask for a new one.'); }
+    if (error) { render(); return toast(rs('au_badcode')); }
     S._auth = null;
     await afterSignIn();
   };
   async function afterSignIn() {
-    if (!(await loadMe())) return toast('Could not load your account. Try again.');
+    if (!(await loadMe())) return toast(rs('au_noload'));
     if (!me.age_range) return ageSheet();
     if (/^user_[0-9a-f]{10}$/.test(me.handle || '')) return setupProfile(() => afterSignIn());
     S.sheet = null; S.onboarded = true; LS.set('onboarded', true);
     await loadMine(); buildFeed();
     const fn = S.after; S.after = null; render(true);
-    toast('Signed in as @' + me.handle);
+    toast(rs('au_in', { h: me.handle }));
     L.welcome();
     if (fn) setTimeout(fn, 60);
   }
   window.finishAge = async function () {
-    const d = S._dob; if (!d || !d.m || !d.y) return toast('Choose your birth month and year');
+    const d = S._dob; if (!d || !d.m || !d.y) return toast(rs('ag_pick'));
     const { data, error } = await sb.rpc('set_age', { birth_month: +d.m, birth_year: +d.y });
     if (error) return toast(errMsg(error));
     if (data === 'under13') {
       await sb.auth.signOut(); me = null; S.signedIn = false; S.blocked = true; LS.set('blocked', true); S._dob = null; S.after = null;
-      return sheet(() => `<h3>Sorry, you can’t create an account</h3><div class="muted small" style="margin:6px 0 16px">ToyScope is for people 13 and older. We’ve deleted the account.</div><button class="btn pri full" onclick="closeSheet()">OK</button>`);
+      return sheet(() => `<h3>${rs('no_acct_h')}</h3><div class="muted small" style="margin:6px 0 16px">${rs('no_acct_p')} ${rs('no_acct_del')}</div><button class="btn pri full" onclick="closeSheet()">${rs('ok')}</button>`);
     }
     if (d.news) sb.from('consents').insert({ user_id: me.id, kind: 'marketing', version: '2026-11' });
     sb.from('consents').insert([{ user_id: me.id, kind: 'terms', version: '2026-11-13' }, { user_id: me.id, kind: 'privacy', version: '2026-11-13' }]);
     S._dob = null; await loadMe(); await loadMine();
     if (/^user_[0-9a-f]{10}$/.test(me.handle || '')) { await new Promise((res) => setupProfile(res)); }
     S.sheet = null; const fn = S.after; S.after = null;
-    toast(me.founder_tier ? fpText('fp_welcome', { n: me.founder_no }) : 'Account created');
+    toast(me.founder_tier ? fpText('fp_welcome', { n: me.founder_no }) : rs('au_created'));
     S.stack.push({ s: 'onboard' }); render(true); S._afterOnboard = fn;
     L.welcome();
   };
@@ -295,21 +295,21 @@
     S._setupDone = done;
     const email = (S._lastEmail || '').split('@')[0].replace(/\+.*/, '').replace(/[^a-zA-Z0-9_]/g, '_').slice(0, 20);
     const sug = email.length >= 3 ? email : '';
-    sheet(() => `<div style="text-align:center"><h3>Set up your profile</h3><div class="muted small" style="margin:4px 0 14px">This is how other collectors see you. You can change it later.</div></div>
-      <label class="lbl">Username</label><input class="field" id="sp_h" value="${esc(sug)}" autocapitalize="none" autocorrect="off" placeholder="e.g. sentai_sony">
-      <div class="muted xs" style="margin:4px 0 0">3–24 letters, numbers or _</div>
-      <label class="lbl">Name</label><input class="field" id="sp_n" placeholder="Your name or nickname">
-      <label class="lbl">City (optional)</label><input class="field" id="sp_c" placeholder="e.g. Vancouver, BC">
-      <button class="btn pri full" style="margin-top:16px" onclick="LIVE.finishSetup()">Continue</button>`);
+    sheet(() => `<div style="text-align:center"><h3>${rs('pf_h')}</h3><div class="muted small" style="margin:4px 0 14px">${rs('pf_s')}</div></div>
+      <label class="lbl">${rs('pf_user')}</label><input class="field" id="sp_h" value="${esc(sug)}" autocapitalize="none" autocorrect="off" placeholder="${rs('pf_eg')}">
+      <div class="muted xs" style="margin:4px 0 0">${rs('pf_rule')}</div>
+      <label class="lbl">${rs('pf_name')}</label><input class="field" id="sp_n" placeholder="${rs('pf_nameph')}">
+      <label class="lbl">${rs('pf_city')}</label><input class="field" id="sp_c" placeholder="${rs('pf_cityph')}">
+      <button class="btn pri full" style="margin-top:16px" onclick="LIVE.finishSetup()">${rs('ct')}</button>`);
   }
   L.finishSetup = async function () {
     const handle = $('sp_h').value.trim().replace(/^@/, '');
-    if (!/^[a-zA-Z0-9_]{3,24}$/.test(handle)) return toast('Username: 3–24 letters, numbers or _');
+    if (!/^[a-zA-Z0-9_]{3,24}$/.test(handle)) return toast(rs('pf_baduser'));
     const name = $('sp_n').value.trim().slice(0, 60);
-    if (!name) return toast('Add your name or a nickname');
+    if (!name) return toast(rs('pf_noname'));
     const upd = { handle, name, city: $('sp_c').value.trim().slice(0, 60) };
     const { error } = await sb.from('profiles').update(upd).eq('id', me.id);
-    if (error) return toast(/duplicate|unique/i.test(error.message) ? 'That username is taken — try another' : errMsg(error));
+    if (error) return toast(/duplicate|unique/i.test(error.message) ? rs('pf_taken') : errMsg(error));
     Object.assign(me, upd); userFrom(me);
     const d = S._setupDone; S._setupDone = null; S.sheet = null; if (d) d();
   };
@@ -494,8 +494,8 @@
   };
   window.editProfile = function () {
     sheet(() => `<div style="display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:6px"><div onclick="$('avatarin').click()" style="cursor:pointer">${av('me', 84)}</div><button class="link small" onclick="$('avatarin').click()">Change profile photo</button></div><h3>Edit profile</h3>
-      <label class="lbl">Username</label><input class="field" id="ep_h" value="${esc(USERS.me.handle)}" autocapitalize="none" placeholder="letters, numbers, _">
-      <label class="lbl">Name</label><input class="field" value="${esc(USERS.me.name)}" id="ep_n">
+      <label class="lbl">${rs('pf_user')}</label><input class="field" id="ep_h" value="${esc(USERS.me.handle)}" autocapitalize="none" placeholder="letters, numbers, _">
+      <label class="lbl">${rs('pf_name')}</label><input class="field" value="${esc(USERS.me.name)}" id="ep_n">
       <label class="lbl">Bio — what do you collect?</label><textarea class="field" rows="3" id="ep_b">${esc(USERS.me.bio)}</textarea>
       <label class="lbl">City (we never show more than the city)</label><input class="field" value="${esc(USERS.me.city)}" id="ep_c">
       <button class="btn pri full" style="margin-top:16px" onclick="LIVE.saveProfile()">Save</button>`);
@@ -635,7 +635,7 @@
       sb.from('contacts').select('*').or(`to_id.eq.${me.id},from_id.eq.${me.id}`), sb.from('consents').select('*').eq('user_id', me.id),
     ]);
     S._export = JSON.stringify({ account: me, items: items.data, collection_photos: album.data, saved: saves.data, following: follows.data, messages: msgs.data, consents: consents.data }, null, 2);
-    sheet(() => `<h3>Your data</h3><div class="muted small" style="margin-bottom:10px">Everything ToyScope holds about you.</div><textarea class="field" rows="10" style="font-family:monospace;font-size:11.5px" readonly>${esc(S._export)}</textarea><button class="btn pri full" style="margin-top:12px" onclick="copy(S._export)">Copy</button>`);
+    sheet(() => `<h3>${rs('yd_h')}</h3><div class="muted small" style="margin-bottom:10px">${rs('yd_s')}</div><textarea class="field" rows="10" style="font-family:monospace;font-size:11.5px" readonly>${esc(S._export)}</textarea><button class="btn pri full" style="margin-top:12px" onclick="copy(S._export)">${rs('copy_b')}</button>`);
   };
 
   /* ---------- screens that differ for signed-out visitors ---------- */
@@ -646,7 +646,7 @@
   };
   const _go = window.go;
   /* ---------- scanner needs an account: ask before the camera opens, resume after sign-in ---------- */
-  L.scanSignIn = function (after) { S.after = after || null; S._auth = null; window.signup('Sign in to scan'); };
+  L.scanSignIn = function (after) { S.after = after || null; S._auth = null; window.signup(rs('er_signbtn')); };
   L.resumeScan = function () {
     if (!S.shots.front && S._lastShots && S._lastShots.front) S.shots = S._lastShots;
     if (cur().s !== 'scan') S.stack.push({ s: 'scan' });
@@ -677,7 +677,7 @@
     buildFeed(); render();
     // signed in but never finished setup (e.g. signed up on an older version)
     if (me && !me.age_range) ageSheet();
-    else if (me && /^user_[0-9a-f]{10}$/.test(me.handle || '')) setupProfile(() => { render(); toast('Profile saved'); L.welcome(); });
+    else if (me && /^user_[0-9a-f]{10}$/.test(me.handle || '')) setupProfile(() => { render(); toast(rs('pf_saved')); L.welcome(); });
     else if (me) L.welcome();
   })();
 })();
