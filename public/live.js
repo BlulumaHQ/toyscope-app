@@ -13,7 +13,7 @@
   const isUuid = (x) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(x || ''));
   const COLORS = ['#3851A3', '#16A34A', '#DB2777', '#EA580C', '#C026D3', '#0891B2', '#4F46E5', '#DC2626', '#78716C', '#0F766E'];
   const colorOf = (id) => COLORS[parseInt(String(id).replace(/-/g, '').slice(0, 6), 16) % COLORS.length];
-  const errMsg = (e) => { const m = (e && (e.message || e.error_description)) || 'Something went wrong. Try again.'; if (/account_suspended/.test(m)) return 'Your account is suspended. Email support@toyscope.app to appeal.'; if (/account_restricted/.test(m)) return 'You can’t share or list for 7 days because of a community rules strike.'; return /JWT|token/i.test(m) ? 'Please sign in again.' : m.replace(/^.*?:\s(?=[A-Z])/, ''); };
+  const errMsg = (e) => { const m = (e && (e.message || e.error_description)) || rs('e_generic'); if (/account_suspended/.test(m)) return rs('e_susp'); if (/account_restricted/.test(m)) return rs('e_restr'); return /JWT|token/i.test(m) ? rs('e_again') : m.replace(/^.*?:\s(?=[A-Z])/, ''); };
   const toBlob = async (dataUrl) => { // no fetch(): the page's security policy blocks data: URLs
     const [head, b64] = String(dataUrl).split(',');
     const mime = (head.match(/data:([^;]+)/) || [])[1] || 'image/jpeg';
@@ -196,26 +196,26 @@
   const _signupBlocked = window.signupBlocked;
   window.signup = function (title) {
     if (S.blocked) return _signupBlocked();
-    S._auth = S._auth || { step: 'pw', email: '', busy: false, title: title || 'Sign in or create an account' };
+    S._auth = S._auth || { step: 'pw', email: '', busy: false, title: title || rs('au_title') };
     sheet(() => {
       const A = S._auth;
       const head = `<div style="text-align:center;padding-top:4px"><div class="logo" style="font-size:26px">Toy<b>Scope</b></div><h3 style="margin-top:8px">${esc(A.title)}</h3></div>`;
-      if (A.step === 'code') return head + `<div class="muted small" style="text-align:center;margin:4px 0 14px">We emailed a 6-digit code to <b>${esc(A.email)}</b>. It can take a minute — check spam too.</div>
-        <input id="otp" class="field" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Code" style="text-align:center;font-size:22px;letter-spacing:.3em" oninput="if(this.value.replace(/\\D/g,'').length===(window.OTP_LEN||6))LIVE.verifyCode()">
-        <button class="btn pri full" style="margin-top:12px" ${A.busy ? 'disabled' : ''} onclick="LIVE.verifyCode()">${A.busy ? 'Checking…' : 'Continue'}</button>
-        <button class="btn full" style="margin-top:6px" onclick="S._auth.step='email';render()">Use a different email</button>`;
-      const g = OAUTH.google ? `<button class="btn full gbtn" style="margin:4px 0 6px" onclick="LIVE.oauth('google')"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>Continue with Google</span></button>
-        <div class="orline"><span>or</span></div>` : '';
-      if (A.step === 'email') return head + g + `<div class="muted small" style="text-align:center;margin:4px 0 14px">We’ll email you a one-time code.</div>
+      if (A.step === 'code') return head + `<div class="muted small" style="text-align:center;margin:4px 0 14px">${rs('au_sent', { e: '<b>' + esc(A.email) + '</b>' })}</div>
+        <input id="otp" class="field" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="${rs('au_code')}" style="text-align:center;font-size:22px;letter-spacing:.3em" oninput="if(this.value.replace(/\\D/g,'').length===(window.OTP_LEN||6))LIVE.verifyCode()">
+        <button class="btn pri full" style="margin-top:12px" ${A.busy ? 'disabled' : ''} onclick="LIVE.verifyCode()">${rs(A.busy ? 'au_check' : 'ct')}</button>
+        <button class="btn full" style="margin-top:6px" onclick="S._auth.step='email';render()">${rs('au_other')}</button>`;
+      const g = OAUTH.google ? `<button class="btn full gbtn" style="margin:4px 0 6px" onclick="LIVE.oauth('google')"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>${rs('au_google')}</span></button>
+        <div class="orline"><span>${rs('au_or')}</span></div>` : '';
+      if (A.step === 'email') return head + g + `<div class="muted small" style="text-align:center;margin:4px 0 14px">${rs('au_otp')}</div>
         <input id="em" class="field" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" value="${esc(A.email)}" onkeydown="if(event.key==='Enter')LIVE.sendCode()">
-        <button class="btn pri full" style="margin-top:12px" ${A.busy ? 'disabled' : ''} onclick="LIVE.sendCode()">${A.busy ? 'Sending…' : 'Email me a code'}</button>
-        <button class="btn full" style="margin-top:6px" onclick="S._auth.step='pw';render()">Use email and password</button>`;
-      return head + g + `<div class="muted small" style="text-align:center;margin:4px 0 14px">New here? The same form creates your account right away.</div>
+        <button class="btn pri full" style="margin-top:12px" ${A.busy ? 'disabled' : ''} onclick="LIVE.sendCode()">${rs(A.busy ? 'au_sending' : 'au_emailme')}</button>
+        <button class="btn full" style="margin-top:6px" onclick="S._auth.step='pw';render()">${rs('au_usepw')}</button>`;
+      return head + g + `<div class="muted small" style="text-align:center;margin:4px 0 14px">${rs('au_new')}</div>
         <input id="em" class="field" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" value="${esc(A.email)}">
-        <input id="pw" class="field" type="password" autocomplete="current-password" placeholder="Password (6+ characters)" style="margin-top:8px" onkeydown="if(event.key==='Enter')LIVE.pwLogin()">
-        <button class="btn pri full" style="margin-top:12px" ${A.busy ? 'disabled' : ''} onclick="LIVE.pwLogin()">${A.busy ? 'One moment…' : 'Continue'}</button>
-        <button class="btn full" style="margin-top:6px" onclick="S._auth.step='email';render()">Sign in with an email code instead</button>
-        <div class="muted xs" style="text-align:center;margin-top:12px">You must be 13 or older. ${legalLink('terms', 'Terms')} · ${legalLink('privacy', 'Privacy')}</div>`;
+        <input id="pw" class="field" type="password" autocomplete="current-password" placeholder="${rs('au_pwph')}" style="margin-top:8px" onkeydown="if(event.key==='Enter')LIVE.pwLogin()">
+        <button class="btn pri full" style="margin-top:12px" ${A.busy ? 'disabled' : ''} onclick="LIVE.pwLogin()">${rs(A.busy ? 'au_wait' : 'ct')}</button>
+        <button class="btn full" style="margin-top:6px" onclick="S._auth.step='email';render()">${rs('au_usecode')}</button>
+        <div class="muted xs" style="text-align:center;margin-top:12px">${rs('au_13')} ${legalLink('terms', rs('terms'))} · ${legalLink('privacy', rs('privacyS'))}</div>`;
     });
   };
   L.oauth = async function (provider) {
@@ -231,8 +231,8 @@
   L.pwLogin = async function () {
     const A = S._auth; if (A.busy) return;
     const email = ($('em').value || '').trim().toLowerCase(); const password = $('pw').value || '';
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('Enter a valid email');
-    if (password.length < 6) return toast('Password needs at least 6 characters');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast(rs('au_bademail'));
+    if (password.length < 6) return toast(rs('au_shortpw'));
     A.email = email; S._lastEmail = email; A.busy = true; render();
     const r1 = await sb.auth.signInWithPassword({ email, password });
     if (!r1.error) { A.busy = false; S._auth = null; return afterSignIn(); }
@@ -240,53 +240,53 @@
     A.busy = false;
     if (!r2.error && r2.data && r2.data.session) { S._auth = null; return afterSignIn(); }
     render();
-    if (r2.error && /already|exist/i.test((r2.error.code || '') + ' ' + r2.error.message)) return toast('Wrong password. If you used an email code before, choose “Sign in with an email code”.');
-    toast(r2.error ? errMsg(r2.error) : 'Could not sign in. Try again.');
+    if (r2.error && /already|exist/i.test((r2.error.code || '') + ' ' + r2.error.message)) return toast(rs('au_wrongpw'));
+    toast(r2.error ? errMsg(r2.error) : rs('au_fail'));
   };
   L.sendCode = async function () {
     const A = S._auth; const email = ($('em').value || '').trim().toLowerCase();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('Enter a valid email');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast(rs('au_bademail'));
     A.email = email; S._lastEmail = email; A.busy = true; render();
     const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
     A.busy = false;
-    if (error) { render(); return toast(/rate|limit|seconds/i.test(error.message) ? 'Please wait a minute before asking for another code' : errMsg(error)); }
+    if (error) { render(); return toast(/rate|limit|seconds/i.test(error.message) ? rs('au_waitmin') : errMsg(error)); }
     A.step = 'code'; render(); setTimeout(() => { const o = $('otp'); if (o) o.focus(); }, 100);
   };
   L.verifyCode = async function () {
     const A = S._auth; if (A.busy) return; const token = ($('otp').value || '').replace(/\D/g, '');
-    if (token.length < 6 || token.length > 8) return toast('Enter the code from your email');
+    if (token.length < 6 || token.length > 8) return toast(rs('au_entercode'));
     A.busy = true; render();
     const { error } = await sb.auth.verifyOtp({ email: A.email, token, type: 'email' });
     A.busy = false;
-    if (error) { render(); return toast('That code didn’t work. Check it or ask for a new one.'); }
+    if (error) { render(); return toast(rs('au_badcode')); }
     S._auth = null;
     await afterSignIn();
   };
   async function afterSignIn() {
-    if (!(await loadMe())) return toast('Could not load your account. Try again.');
+    if (!(await loadMe())) return toast(rs('au_noload'));
     if (!me.age_range) return ageSheet();
     if (/^user_[0-9a-f]{10}$/.test(me.handle || '')) return setupProfile(() => afterSignIn());
     S.sheet = null; S.onboarded = true; LS.set('onboarded', true);
     await loadMine(); buildFeed();
     const fn = S.after; S.after = null; render(true);
-    toast('Signed in as @' + me.handle);
+    toast(rs('au_in', { h: me.handle }));
     L.welcome();
     if (fn) setTimeout(fn, 60);
   }
   window.finishAge = async function () {
-    const d = S._dob; if (!d || !d.m || !d.y) return toast('Choose your birth month and year');
+    const d = S._dob; if (!d || !d.m || !d.y) return toast(rs('ag_pick'));
     const { data, error } = await sb.rpc('set_age', { birth_month: +d.m, birth_year: +d.y });
     if (error) return toast(errMsg(error));
     if (data === 'under13') {
       await sb.auth.signOut(); me = null; S.signedIn = false; S.blocked = true; LS.set('blocked', true); S._dob = null; S.after = null;
-      return sheet(() => `<h3>Sorry, you can’t create an account</h3><div class="muted small" style="margin:6px 0 16px">ToyScope is for people 13 and older. We’ve deleted the account.</div><button class="btn pri full" onclick="closeSheet()">OK</button>`);
+      return sheet(() => `<h3>${rs('no_acct_h')}</h3><div class="muted small" style="margin:6px 0 16px">${rs('no_acct_p')} ${rs('no_acct_del')}</div><button class="btn pri full" onclick="closeSheet()">${rs('ok')}</button>`);
     }
     if (d.news) sb.from('consents').insert({ user_id: me.id, kind: 'marketing', version: '2026-11' });
     sb.from('consents').insert([{ user_id: me.id, kind: 'terms', version: '2026-11-13' }, { user_id: me.id, kind: 'privacy', version: '2026-11-13' }]);
     S._dob = null; await loadMe(); await loadMine();
     if (/^user_[0-9a-f]{10}$/.test(me.handle || '')) { await new Promise((res) => setupProfile(res)); }
     S.sheet = null; const fn = S.after; S.after = null;
-    toast(me.founder_tier ? fpText('fp_welcome', { n: me.founder_no }) : 'Account created');
+    toast(me.founder_tier ? fpText('fp_welcome', { n: me.founder_no }) : rs('au_created'));
     S.stack.push({ s: 'onboard' }); render(true); S._afterOnboard = fn;
     L.welcome();
   };
@@ -295,21 +295,21 @@
     S._setupDone = done;
     const email = (S._lastEmail || '').split('@')[0].replace(/\+.*/, '').replace(/[^a-zA-Z0-9_]/g, '_').slice(0, 20);
     const sug = email.length >= 3 ? email : '';
-    sheet(() => `<div style="text-align:center"><h3>Set up your profile</h3><div class="muted small" style="margin:4px 0 14px">This is how other collectors see you. You can change it later.</div></div>
-      <label class="lbl">Username</label><input class="field" id="sp_h" value="${esc(sug)}" autocapitalize="none" autocorrect="off" placeholder="e.g. sentai_sony">
-      <div class="muted xs" style="margin:4px 0 0">3–24 letters, numbers or _</div>
-      <label class="lbl">Name</label><input class="field" id="sp_n" placeholder="Your name or nickname">
-      <label class="lbl">City (optional)</label><input class="field" id="sp_c" placeholder="e.g. Vancouver, BC">
-      <button class="btn pri full" style="margin-top:16px" onclick="LIVE.finishSetup()">Continue</button>`);
+    sheet(() => `<div style="text-align:center"><h3>${rs('pf_h')}</h3><div class="muted small" style="margin:4px 0 14px">${rs('pf_s')}</div></div>
+      <label class="lbl">${rs('pf_user')}</label><input class="field" id="sp_h" value="${esc(sug)}" autocapitalize="none" autocorrect="off" placeholder="${rs('pf_eg')}">
+      <div class="muted xs" style="margin:4px 0 0">${rs('pf_rule')}</div>
+      <label class="lbl">${rs('pf_name')}</label><input class="field" id="sp_n" placeholder="${rs('pf_nameph')}">
+      <label class="lbl">${rs('pf_city')}</label><input class="field" id="sp_c" placeholder="${rs('pf_cityph')}">
+      <button class="btn pri full" style="margin-top:16px" onclick="LIVE.finishSetup()">${rs('ct')}</button>`);
   }
   L.finishSetup = async function () {
     const handle = $('sp_h').value.trim().replace(/^@/, '');
-    if (!/^[a-zA-Z0-9_]{3,24}$/.test(handle)) return toast('Username: 3–24 letters, numbers or _');
+    if (!/^[a-zA-Z0-9_]{3,24}$/.test(handle)) return toast(rs('pf_baduser'));
     const name = $('sp_n').value.trim().slice(0, 60);
-    if (!name) return toast('Add your name or a nickname');
+    if (!name) return toast(rs('pf_noname'));
     const upd = { handle, name, city: $('sp_c').value.trim().slice(0, 60) };
     const { error } = await sb.from('profiles').update(upd).eq('id', me.id);
-    if (error) return toast(/duplicate|unique/i.test(error.message) ? 'That username is taken — try another' : errMsg(error));
+    if (error) return toast(/duplicate|unique/i.test(error.message) ? rs('pf_taken') : errMsg(error));
     Object.assign(me, upd); userFrom(me);
     const d = S._setupDone; S._setupDone = null; S.sheet = null; if (d) d();
   };
@@ -373,23 +373,23 @@
   }
   L.saveItem = async function (it) {
     if (!me) return;
-    try { await saveItemRow(it); } catch (e) { console.error(e); toast('Couldn’t save to your account: ' + errMsg(e)); }
+    try { await saveItemRow(it); } catch (e) { console.error(e); toast(rs('e_savea', { e: errMsg(e) })); }
   };
   L.postSale = async function (it) {
     if (!me) return;
     it.declared = true; it.status = 'sale';
-    try { await saveItemRow(it); toast('Your listing is live'); loadFp(); }
+    try { await saveItemRow(it); toast(rs('t_live')); loadFp(); }
     catch (e) {
       console.error(e);
       if (e.stage === 'row') { it.status = 'private'; buildFeed(); render(); toast(errMsg(e)); }
-      else toast('Listing is live, but a photo didn’t upload. Edit the listing to try again.');
+      else toast(rs('e_livephoto'));
     }
   };
   L.itemEdit = async function (id) {
     const it = item(id); if (!it || !me || it.owner !== 'me') return;
     const row = rowFrom(it); delete row.id; delete row.owner_id;
     const { error } = await sb.from('items').update(row).eq('id', id);
-    if (error) toast('Couldn’t save: ' + errMsg(error));
+    if (error) toast(rs('e_save', { e: errMsg(error) }));
   };
   L.itemUpdate = async function (id) {
     const it = item(id); if (!it || !me || it.owner !== 'me') return;
@@ -415,11 +415,11 @@
     } catch (e) { return 'unchecked'; }
   };
   L.translate = async function (title, text, to) {
-    if (!me) return { error: 'Sign in to translate' };
+    if (!me) return { error: rs('e_trsignin') };
     try {
       const res = await fetch('/api/translate', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-ToyScope': '1', Authorization: 'Bearer ' + (window._tok || '') }, body: JSON.stringify({ title, text, to }) });
-      const d = await res.json(); return res.ok ? d : { error: d.error || 'Translation is not available right now.' };
-    } catch (e) { return { error: 'Translation is not available right now.' }; }
+      const d = await res.json(); return res.ok ? d : { error: d.error || rs('e_trna') };
+    } catch (e) { return { error: rs('e_trna') }; }
   };
   L.loadNewMembers = async function () {
     const { data, error } = await sb.from('profiles').select(PROFILE_COLS).not('handle', 'like', 'user\\_%').eq('is_private', false).order('created_at', { ascending: false }).limit(20);
@@ -439,7 +439,7 @@
     return data ? data.signedUrl : null;
   };
   L.supportSend = async function (body, img, meta) {
-    if (!me) return { error: 'Sign in first' };
+    if (!me) return { error: rs('e_signfirst') };
     let image = null;
     try {
       if (img) {
@@ -472,7 +472,7 @@
     e2.rating = rating === 'sensitive' ? 'sensitive' : 'general';
     const path = `${me.id}/${e2.id}.jpg`;
     const up = await sb.storage.from('albums').upload(path, await toBlob(e2.img), { contentType: 'image/jpeg', upsert: true });
-    const drop = (err) => { const A = ALBUMS.me || []; const k = A.indexOf(e2); if (k >= 0) A.splice(k, 1); render(); toast('Photo not saved: ' + errMsg(err) + ' — please try again'); };
+    const drop = (err) => { const A = ALBUMS.me || []; const k = A.indexOf(e2); if (k >= 0) A.splice(k, 1); render(); toast(rs('e_photosave', { e: errMsg(err) })); };
     if (up.error) return drop(up.error);
     const { error } = await sb.from('album_photos').insert({ id: e2.id, owner_id: me.id, path, caption: e2.cap || '', rating: e2.rating });
     if (error) { sb.storage.from('albums').remove([path]); return drop(error); }
@@ -493,28 +493,28 @@
     await sb.storage.from('albums').remove([`${me.id}/${id}.jpg`]);
   };
   window.editProfile = function () {
-    sheet(() => `<div style="display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:6px"><div onclick="$('avatarin').click()" style="cursor:pointer">${av('me', 84)}</div><button class="link small" onclick="$('avatarin').click()">Change profile photo</button></div><h3>Edit profile</h3>
-      <label class="lbl">Username</label><input class="field" id="ep_h" value="${esc(USERS.me.handle)}" autocapitalize="none" placeholder="letters, numbers, _">
-      <label class="lbl">Name</label><input class="field" value="${esc(USERS.me.name)}" id="ep_n">
-      <label class="lbl">Bio — what do you collect?</label><textarea class="field" rows="3" id="ep_b">${esc(USERS.me.bio)}</textarea>
-      <label class="lbl">City (we never show more than the city)</label><input class="field" value="${esc(USERS.me.city)}" id="ep_c">
-      <button class="btn pri full" style="margin-top:16px" onclick="LIVE.saveProfile()">Save</button>`);
+    sheet(() => `<div style="display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:6px"><div onclick="$('avatarin').click()" style="cursor:pointer">${av('me', 84)}</div><button class="link small" onclick="$('avatarin').click()">${rs('ep_photo')}</button></div><h3>${t('editprofile')}</h3>
+      <label class="lbl">${rs('pf_user')}</label><input class="field" id="ep_h" value="${esc(USERS.me.handle)}" autocapitalize="none" placeholder="${esc(rs('ep_userph'))}">
+      <label class="lbl">${rs('pf_name')}</label><input class="field" value="${esc(USERS.me.name)}" id="ep_n">
+      <label class="lbl">${rs('ep_bio')}</label><textarea class="field" rows="3" id="ep_b">${esc(USERS.me.bio)}</textarea>
+      <label class="lbl">${rs('ep_city')}</label><input class="field" value="${esc(USERS.me.city)}" id="ep_c">
+      <button class="btn pri full" style="margin-top:16px" onclick="LIVE.saveProfile()">${rs('save')}</button>`);
   };
   L.saveProfile = async function () {
     if (!me) return need(() => editProfile());
     const handle = $('ep_h').value.trim().replace(/^@/, '');
-    if (!/^[a-zA-Z0-9_]{3,24}$/.test(handle)) return toast('Username: 3–24 letters, numbers or _');
+    if (!/^[a-zA-Z0-9_]{3,24}$/.test(handle)) return toast(rs('pf_baduser'));
     const upd = { handle, name: $('ep_n').value.trim().slice(0, 60), bio: $('ep_b').value.trim().slice(0, 300), city: $('ep_c').value.trim().slice(0, 60) };
     const { error } = await sb.from('profiles').update(upd).eq('id', me.id);
-    if (error) return toast(/duplicate|unique/i.test(error.message) ? 'That username is taken' : errMsg(error));
-    Object.assign(me, upd); userFrom(me); closeSheet(); toast('Profile updated');
+    if (error) return toast(/duplicate|unique/i.test(error.message) ? rs('pf_taken') : errMsg(error));
+    Object.assign(me, upd); userFrom(me); closeSheet(); toast(rs('t_profup'));
   };
   const _flip = window.flip;
   window.flip = function (k) {
     _flip(k);
     if (me && (k === 'private' || k === 'contact')) {
       sb.from('profiles').update({ is_private: S.toggles.private, allow_contact: S.toggles.contact }).eq('id', me.id).then(({ error }) => {
-        if (error) { toast('Under-18 accounts stay private'); _flip(k); }
+        if (error) { toast(rs('e_minorpriv')); _flip(k); }
       });
     }
   };
@@ -545,12 +545,12 @@
   /* ---------- messages to sellers (in-app inbox) ---------- */
   window.sendContact = async function () {
     const msg = $('msg').value.trim();
-    if (msg.length < 10) return toast('Write a short message first');
+    if (msg.length < 10) return toast(rs('co_short'));
     S._draft = $('msg').value;
     if (!S.signedIn) return need(() => setTimeout(sendContact, 80));
     const p = cur().p; const U = USERS[p.u];
-    if (!U || U.demo) return toast('This is a sample collector. Contact a real listing.');
-    if (isMinor()) return needAdult(() => { }, 'Contact');
+    if (!U || U.demo) return toast(rs('co_sample'));
+    if (isMinor()) return needAdult(() => { }, rs('contact_w'));
     const offerRaw = parseFloat((($('offer') || {}).value || '').replace(/[^0-9.]/g, '')) || null;
     const offer = offerRaw ? Math.round(toUSD(offerRaw, S.cur) * 100) / 100 : null;
     const { error } = await sb.from('contacts').insert({ from_id: me.id, to_id: U.uuid, item_id: isUuid(p.item) ? p.item : null, body: msg, offer });
@@ -566,31 +566,31 @@
     data.forEach((m) => { userFrom(m.sender); userFrom(m.receiver); });
     S.inbox = data; S.unread = data.some((m) => m.to_id === me.id && !m.read_at);
   }
-  const ago = (t) => { const s = (Date.now() - Date.parse(t)) / 1000; return s < 3600 ? Math.max(1, Math.round(s / 60)) + 'm' : s < 86400 ? Math.round(s / 3600) + 'h' : Math.round(s / 86400) + 'd'; };
+  const ago = (t) => { const s = (Date.now() - Date.parse(t)) / 1000; return s < 3600 ? timeL(Math.max(1, Math.round(s / 60)) + 'm') : s < 86400 ? timeL(Math.round(s / 3600) + 'h') : timeL(Math.round(s / 86400) + 'd'); };
   const _notifs = SCR.notifs;
   SCR.notifs = function () {
-    if (!S.signedIn) return `<div class="hdr"><h1>Activity</h1></div><div class="empty" style="padding:40px 24px">Sign in to see messages from buyers and sellers.<br><button class="btn pri" style="margin-top:14px" onclick="need(()=>tab('notifs'))">Sign in</button></div>`;
+    if (!S.signedIn) return `<div class="hdr"><h1>${rs('nav_activity')}</h1></div><div class="empty" style="padding:40px 24px">${rs('nt_guest')}<br><button class="btn pri" style="margin-top:14px" onclick="need(()=>tab('notifs'))">${rs('nt_signin')}</button></div>`;
     const box = S.inbox || [];
     const row = (m) => {
       const inb = m.to_id === me.id; const other = inb ? ownerKey(m.from_id) : ownerKey(m.to_id); const U = USERS[other] || { handle: '?' };
-      return `<div class="li" style="border-bottom:1px solid var(--border);align-items:flex-start;cursor:pointer;${inb && !m.read_at ? 'background:var(--accentSoft)' : ''}" onclick="LIVE.openMsg('${m.id}')">${av(other, 40)}<div class="grow small" style="min-width:0"><div><b>${esc(U.handle)}</b> <span class="muted">· ${inb ? 'to you' : 'you sent'} · ${ago(m.created_at)}</span></div>${m.item ? `<div class="muted xs ell">About: ${esc(m.item.title || m.item.name)}</div>` : ''}<div class="ell">${m.offer ? `<b>Offer ${money(+m.offer)}</b> · ` : ''}${esc(m.body)}</div></div></div>`;
+      return `<div class="li" style="border-bottom:1px solid var(--border);align-items:flex-start;cursor:pointer;${inb && !m.read_at ? 'background:var(--accentSoft)' : ''}" onclick="LIVE.openMsg('${m.id}')">${av(other, 40)}<div class="grow small" style="min-width:0"><div><b>${esc(U.handle)}</b> <span class="muted">· ${rs(inb ? 'nt_toyou' : 'nt_yousent')} · ${ago(m.created_at)}</span></div>${m.item ? `<div class="muted xs ell">${rs('nt_about')} ${esc(m.item.title || m.item.name)}</div>` : ''}<div class="ell">${m.offer ? `<b>${rs('nt_offer', { v: money(+m.offer) })}</b> · ` : ''}${esc(m.body)}</div></div></div>`;
     };
-    return `<div class="hdr"><h1>Activity</h1><button class="ib" onclick="LIVE.refreshInbox()" aria-label="Refresh">${ic('bolt', 1.8)}</button></div>
-      <div class="sec"><h3>Messages</h3></div>${box.length ? box.map(row).join('') : `<div class="pad muted small">No messages yet. When a buyer contacts you about a listing, it shows up here.</div>`}
-      <div class="pad muted xs" style="padding-top:14px">Your email address is never shown to other collectors.</div>`;
+    return `<div class="hdr"><h1>${rs('nav_activity')}</h1><button class="ib" onclick="LIVE.refreshInbox()" aria-label="${rs('nt_refresh')}">${ic('bolt', 1.8)}</button></div>
+      <div class="sec"><h3>${rs('nt_messages')}</h3></div>${box.length ? box.map(row).join('') : `<div class="pad muted small">${rs('nt_none')}</div>`}
+      <div class="pad muted xs" style="padding-top:14px">${rs('nt_private')}</div>`;
   };
   L.refreshInbox = async function () { await loadInbox(); render(); };
   L.openMsg = function (id) {
     const m = (S.inbox || []).find((x) => x.id === id); if (!m) return;
     const inb = m.to_id === me.id; const other = inb ? ownerKey(m.from_id) : ownerKey(m.to_id); const U = USERS[other];
     if (inb && !m.read_at) { m.read_at = new Date().toISOString(); sb.from('contacts').update({ read_at: m.read_at }).eq('id', id); S.unread = (S.inbox || []).some((x) => x.to_id === me.id && !x.read_at); }
-    sheet(() => `<div class="row" style="gap:10px;margin-bottom:10px">${av(other, 44)}<div class="grow"><b>@${esc(U.handle)}</b><div class="muted xs">${new Date(m.created_at).toLocaleString()}</div></div></div>
-      ${m.item ? `<div class="muted small" style="margin-bottom:8px">About: <a class="link" onclick="closeSheet();openItem('${m.item.id}')">${esc(m.item.title || m.item.name)}</a></div>` : ''}
-      ${m.offer ? `<div style="font-weight:700;margin-bottom:6px">Offer: ${money(+m.offer)}</div>` : ''}
+    sheet(() => `<div class="row" style="gap:10px;margin-bottom:10px">${av(other, 44)}<div class="grow"><b>@${esc(U.handle)}</b><div class="muted xs">${new Date(m.created_at).toLocaleString(uiLoc())}</div></div></div>
+      ${m.item ? `<div class="muted small" style="margin-bottom:8px">${rs('nt_about')} <a class="link" onclick="closeSheet();openItem('${m.item.id}')">${esc(m.item.title || m.item.name)}</a></div>` : ''}
+      ${m.offer ? `<div style="font-weight:700;margin-bottom:6px">${rs('nt_offer', { v: money(+m.offer) })}</div>` : ''}
       <div class="card" style="padding:12px;white-space:pre-wrap">${esc(m.body)}</div>
-      <div class="warn b xs" style="margin-top:12px">${ic('info', 2, 'width="16" height="16" style="flex:none"')}<div>Never pay by wire transfer or gift card. Meet in a public place for pickup.</div></div>
-      ${inb ? `<button class="btn pri full" style="margin-top:12px" onclick="closeSheet();contactFor('${other}'${m.item_id ? `,'${m.item_id}'` : ''})">Reply</button>` : ''}
-      <button class="btn full" style="margin-top:6px" onclick="openUser('${other}');closeSheet()">View profile</button>`);
+      <div class="warn b xs" style="margin-top:12px">${ic('info', 2, 'width="16" height="16" style="flex:none"')}<div>${rs('nt_safety')}</div></div>
+      ${inb ? `<button class="btn pri full" style="margin-top:12px" onclick="closeSheet();contactFor('${other}'${m.item_id ? `,'${m.item_id}'` : ''})">${rs('nt_reply')}</button>` : ''}
+      <button class="btn full" style="margin-top:6px" onclick="openUser('${other}');closeSheet()">${rs('nt_view')}</button>`);
   };
 
   /* ---------- report, block, delete, export ---------- */
@@ -599,17 +599,17 @@
     if (c.s === 'item') { const it = item(c.p.id); if (it && it.owner !== 'me') t = { type: 'item', id: it.id, user: it.owner, demo: it.demo }; }
     else if (c.s === 'profile') { const U = USERS[c.p.id]; if (U && c.p.id !== 'me') t = { type: 'user', id: U.uuid, user: c.p.id, demo: U.demo }; }
     S._rep = t;
-    sheet(() => `<div class="list" style="margin:0">${t ? `<div class="li" onclick="LIVE.reportSheet()">${ic('flag', 1.8)}<span class="grow">Report ${t.type === 'item' ? 'listing' : 'collector'}</span></div><div class="li" onclick="LIVE.block()">${ic('block', 1.8)}<span class="grow">Block @${esc((USERS[t.user] || {}).handle || '')}</span></div>` : ''}<div class="li" onclick="closeSheet();copy(location.origin)">${ic('copy', 1.8)}<span class="grow">Copy link</span></div></div><button class="btn sec2 full" style="margin-top:12px" onclick="closeSheet()">Cancel</button>`);
+    sheet(() => `<div class="list" style="margin:0">${t ? `<div class="li" onclick="LIVE.reportSheet()">${ic('flag', 1.8)}<span class="grow">${rs(t.type === 'item' ? 'rp_listing' : 'rp_collector')}</span></div><div class="li" onclick="LIVE.block()">${ic('block', 1.8)}<span class="grow">${rs('rp_block', { h: esc((USERS[t.user] || {}).handle || '') })}</span></div>` : ''}<div class="li" onclick="closeSheet();copy(location.origin)">${ic('copy', 1.8)}<span class="grow">${rs('sh_copylink')}</span></div></div><button class="btn sec2 full" style="margin-top:12px" onclick="closeSheet()">${rs('cancel')}</button>`);
   };
   L.reportSheet = function () {
     const t = S._rep; if (!t) return;
-    sheet(() => `<h3>Why are you reporting this?</h3><div class="list" style="margin:10px 0 0">${['Sold as original but looks fake or reproduced', 'Scam or suspicious', 'Stolen photos', 'Offensive or not a toy', 'Something else'].map((r) => `<div class="li" onclick="LIVE.report(${esc(JSON.stringify(r))})">${esc(r)}</div>`).join('')}</div>`);
+    sheet(() => `<h3>${rs('rp_why')}</h3><div class="list" style="margin:10px 0 0">${[['Sold as original but looks fake or reproduced', 'rr_fake'], ['Scam or suspicious', 'rr_scam'], ['Stolen photos', 'rr_stolen'], ['Offensive or not a toy', 'rr_offensive'], ['Something else', 'rr_else']].map(([r, k]) => `<div class="li" onclick="LIVE.report(${esc(JSON.stringify(r))})">${esc(rs(k))}</div>`).join('')}</div>`);
   };
   L.report = function (reason) {
     const t = S._rep; if (!t) return closeSheet();
     need(async () => {
       if (!t.demo) { const { error } = await sb.from('reports').insert({ reporter_id: me.id, target_type: t.type, target_id: t.id, reason }); if (error) return toast(errMsg(error)); }
-      closeSheet(); toast('Thanks — we review reports within 24 hours');
+      closeSheet(); toast(rs('t_rep24'));
     });
   };
   L.block = function () {
@@ -618,7 +618,7 @@
       const U = USERS[t.user];
       if (!t.demo && U) { const { error } = await sb.from('blocks').insert({ user_id: me.id, blocked_id: U.uuid }); if (error && !/duplicate/i.test(error.message)) return toast(errMsg(error)); }
       for (let k = ITEMS.length - 1; k >= 0; k--) if (ITEMS[k].owner === t.user) ITEMS.splice(k, 1);
-      closeSheet(); S.stack = []; S.tab = 'explore'; buildFeed(); render(true); toast('Blocked. You won’t see them again.');
+      closeSheet(); S.stack = []; S.tab = 'explore'; buildFeed(); render(true); toast(rs('t_blocked'));
     });
   };
   window.deleteAccount = async function () {
@@ -635,18 +635,18 @@
       sb.from('contacts').select('*').or(`to_id.eq.${me.id},from_id.eq.${me.id}`), sb.from('consents').select('*').eq('user_id', me.id),
     ]);
     S._export = JSON.stringify({ account: me, items: items.data, collection_photos: album.data, saved: saves.data, following: follows.data, messages: msgs.data, consents: consents.data }, null, 2);
-    sheet(() => `<h3>Your data</h3><div class="muted small" style="margin-bottom:10px">Everything ToyScope holds about you.</div><textarea class="field" rows="10" style="font-family:monospace;font-size:11.5px" readonly>${esc(S._export)}</textarea><button class="btn pri full" style="margin-top:12px" onclick="copy(S._export)">Copy</button>`);
+    sheet(() => `<h3>${rs('yd_h')}</h3><div class="muted small" style="margin-bottom:10px">${rs('yd_s')}</div><textarea class="field" rows="10" style="font-family:monospace;font-size:11.5px" readonly>${esc(S._export)}</textarea><button class="btn pri full" style="margin-top:12px" onclick="copy(S._export)">${rs('copy_b')}</button>`);
   };
 
   /* ---------- screens that differ for signed-out visitors ---------- */
   const _me = SCR.me;
   SCR.me = function (p) {
-    if (!S.signedIn) return `<div class="hdr"><h1>Me</h1><button class="ib" onclick="go('settings')">${ic('gear', 1.8)}</button></div><div class="empty" style="padding:40px 24px">Create a free account to keep your collection, follow collectors and message sellers.<br><button class="btn pri" style="margin-top:14px" onclick="need(()=>tab('me'))">Sign in or sign up</button></div>`;
+    if (!S.signedIn) return `<div class="hdr"><h1>${rs('me_h')}</h1><button class="ib" onclick="go('settings')">${ic('gear', 1.8)}</button></div><div class="empty" style="padding:40px 24px">${rs('me_guest')}<br><button class="btn pri" style="margin-top:14px" onclick="need(()=>tab('me'))">${rs('me_signin')}</button></div>`;
     return _me(p);
   };
   const _go = window.go;
   /* ---------- scanner needs an account: ask before the camera opens, resume after sign-in ---------- */
-  L.scanSignIn = function (after) { S.after = after || null; S._auth = null; window.signup('Sign in to scan'); };
+  L.scanSignIn = function (after) { S.after = after || null; S._auth = null; window.signup(rs('er_signbtn')); };
   L.resumeScan = function () {
     if (!S.shots.front && S._lastShots && S._lastShots.front) S.shots = S._lastShots;
     if (cur().s !== 'scan') S.stack.push({ s: 'scan' });
@@ -677,7 +677,7 @@
     buildFeed(); render();
     // signed in but never finished setup (e.g. signed up on an older version)
     if (me && !me.age_range) ageSheet();
-    else if (me && /^user_[0-9a-f]{10}$/.test(me.handle || '')) setupProfile(() => { render(); toast('Profile saved'); L.welcome(); });
+    else if (me && /^user_[0-9a-f]{10}$/.test(me.handle || '')) setupProfile(() => { render(); toast(rs('pf_saved')); L.welcome(); });
     else if (me) L.welcome();
   })();
 })();
