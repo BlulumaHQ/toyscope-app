@@ -86,7 +86,7 @@
     { go: () => tab('saved'), sel: '.nav button:nth-child(2)', k: 3 },
     { go: () => tab('me'), sel: ['#screen .pad .row', '#screen .btn.pri', '#screen > .hdr'], k: 4 },
     { go: () => tab('notifs'), sel: '.nav button:nth-child(4)', k: 5 },
-    { go: () => tab('me'), sel: ['#screen > .hdr button[aria-label="Settings"]', '#screen > .hdr button.ib:last-child'], k: 6, round: true }
+    { go: () => tab('me'), sel: ['#screen > .hdr button[data-k="settings"]', '#screen > .hdr button.ib:last-child'], k: 6, round: true }
   ];
   let TI = -1;
   function layer() { let o = document.getElementById('tsTour'); if (!o) { o = document.createElement('div'); o.id = 'tsTour'; document.body.appendChild(o) } return o }
