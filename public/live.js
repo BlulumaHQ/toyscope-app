@@ -671,6 +671,7 @@
     if (session && (await loadMe())) await loadMine();
     if (me && LS.get('oauthAfter', 0)) { LS.set('oauthAfter', 0); S.sheet = null; }
     if (me) { S.onboarded = true; LS.set('onboarded', true); S.stack = S.stack.filter(x => x.s !== 'welcome'); }
+    if (window.tsReady) { render(); tsReady(); }
     if (/[?&]code=|access_token=/.test(location.href)) history.replaceState(null, '', location.pathname);
     await loadMarket();
     L.loadNewMembers();
