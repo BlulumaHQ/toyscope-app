@@ -1,6 +1,6 @@
 # STATUS — toyscope-app
 
-最後更新：2026-12-16
+最後更新：2026-12-22
 
 ## 一句話
 ToyScope：用 AI 掃描玩具、整理收藏、在 Showcase 分享與 Marketplace 交易的收藏家 app（PWA）。
@@ -26,7 +26,7 @@ ToyScope：用 AI 掃描玩具、整理收藏、在 Showcase 分享與 Marketpla
 - 計畫價格：CA$49.99/年（創始者 CA$24.99）；beta 期間不收費。
 
 ## 下一步
-- repo 內文件沒有記載下一步。
+- 用真的 iPhone 從主畫面開一次，確認新的啟動畫面（2026-12-22 上線，還沒用真機測）。
 
 ## 架構與部署
 - 靜態前端在 `public/`（`index.html`、`live.js`、`real.js`、`tour.js`、`sw.js`、manifest），後端使用 Supabase。
