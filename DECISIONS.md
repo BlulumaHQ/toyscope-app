@@ -2,6 +2,7 @@
 
 新的放最上面。格式：`- YYYY-MM-DD：決定內容（為什麼）`。資料來源：git commit 訊息（repo 沒有 README 或 CLAUDE.md）。
 
+- 2026-12-22：新的 Loading page（品牌藍底、掃描框框住 logo、黃色進度條；載入完立刻淡出，已登入者最多等 2.5 秒）；real.js 移到 Loading 之後載入，不再白屏；加 iOS 啟動圖與 Android 啟動底色。Sony 12-22 同意上線（「全部都要做好」），經 PR #1 合併。
 - 2026-12-12：phone frame 調整成短筆電視窗也放得下，Saved folders 網格不再溢出，「See all」點擊區放大。
 - 2026-12-08：登入預設改為 email + 密碼（立即建立帳號，不需驗證碼），email 驗證碼保留為備援。
 - 2026-12-07：app 使用紀錄寫入共用的 Bluluma 會員中心。
