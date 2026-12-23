@@ -1,0 +1,27 @@
+repo: BlulumaHQ/toyscope-app
+commit: f2329809e35119817f71d9561490b2f94ac67af5
+tree: 7be83296835e3fe54bd4a99d9dad558b59c656f1
+commit_time: 2026-12-22T21:01:33-07:00
+recorded_utc: 2026-12-23T04:05:19Z
+run: https://github.com/BlulumaHQ/toyscope-app/actions/runs/51243036142
+message: 新的 Loading page（預覽，先不上線） (#1)
+files:
+   DECISIONS.md                |   1 +
+   STATUS.md                   |   4 ++--
+   public/index.html           |  38 +++++++++++++++++++++++++++++++++++---
+   public/live.js              |   1 +
+   public/manifest.webmanifest |   2 +-
+   public/splash/1125x2436.png | Bin 0 -> 98112 bytes
+   public/splash/1170x2532.png | Bin 0 -> 102411 bytes
+   public/splash/1179x2556.png | Bin 0 -> 103055 bytes
+   public/splash/1206x2622.png | Bin 0 -> 105639 bytes
+   public/splash/1242x2688.png | Bin 0 -> 109053 bytes
+   public/splash/1260x2736.png | Bin 0 -> 110849 bytes
+   public/splash/1284x2778.png | Bin 0 -> 112925 bytes
+   public/splash/1290x2796.png | Bin 0 -> 113571 bytes
+   public/splash/1320x2868.png | Bin 0 -> 116235 bytes
+   public/splash/750x1334.png  | Bin 0 -> 50790 bytes
+   public/splash/828x1792.png  | Bin 0 -> 60806 bytes
+   16 files changed, 40 insertions(+), 6 deletions(-)
+screenshots_sha256 (app.toyscope.app, taken after this push):
+  43cf6a516b5770e73ef0e12130814cc1df510e76db18c57749fb923355766598  home.jpg
