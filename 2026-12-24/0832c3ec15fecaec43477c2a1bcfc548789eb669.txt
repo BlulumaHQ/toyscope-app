@@ -1,0 +1,16 @@
+repo: BlulumaHQ/toyscope-app
+commit: 0832c3ec15fecaec43477c2a1bcfc548789eb669
+tree: 7d7c6595b48f34ec4e211ef7d30b28d8dfa0eb7b
+commit_time: 2026-12-24T02:45:34-07:00
+recorded_utc: 2026-12-24T09:49:18Z
+run: https://github.com/BlulumaHQ/toyscope-app/actions/runs/51558578780
+message: Add demo sign-in (demo / 1234) with sample data
+files:
+   DECISIONS.md        |  1 +
+   public/demo-mode.js | 46 ++++++++++++++++++++++++++++++++++++++++++++++
+   public/demo-seed.js |  6 ++++++
+   public/index.html   |  6 ++++--
+   public/live.js      |  4 +++-
+   5 files changed, 60 insertions(+), 3 deletions(-)
+screenshots_sha256 (app.toyscope.app, taken after this push):
+  43cf6a516b5770e73ef0e12130814cc1df510e76db18c57749fb923355766598  home.jpg
