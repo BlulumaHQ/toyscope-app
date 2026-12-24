@@ -212,9 +212,10 @@
         <button class="btn full" style="margin-top:6px" onclick="S._auth.step='pw';render()">${rs('au_usepw')}</button>`;
       return head + g + `<div class="muted small" style="text-align:center;margin:4px 0 14px">${rs('au_new')}</div>
         <input id="em" class="field" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" value="${esc(A.email)}">
-        <input id="pw" class="field" type="password" autocomplete="current-password" placeholder="${rs('au_pwph')}" style="margin-top:8px" onkeydown="if(event.key==='Enter')LIVE.pwLogin()">
+        <input id="pw" class="field" type="password" autocomplete="current-password" placeholder="${rs('au_pwph')}" style="margin-top:8px" onkeydown="if(event.key==='Enter')LIVE.pwLogin()" onfocus="const d=$('em').value.trim().toLowerCase()==='demo';this.type=d?'text':'password';this.style.webkitTextSecurity=d?'disc':''">
         <button class="btn pri full" style="margin-top:12px" ${A.busy ? 'disabled' : ''} onclick="LIVE.pwLogin()">${rs(A.busy ? 'au_wait' : 'ct')}</button>
         <button class="btn full" style="margin-top:6px" onclick="S._auth.step='email';render()">${rs('au_usecode')}</button>
+        <button class="btn full" style="margin-top:6px" onclick="BlulumaDemo.enter()">${rs('eng_demo')} · demo / 1234</button>
         <div class="muted xs" style="text-align:center;margin-top:12px">${rs('au_13')} ${legalLink('terms', rs('terms'))} · ${legalLink('privacy', rs('privacyS'))}</div>`;
     });
   };
@@ -231,6 +232,7 @@
   L.pwLogin = async function () {
     const A = S._auth; if (A.busy) return;
     const email = ($('em').value || '').trim().toLowerCase(); const password = $('pw').value || '';
+    if (window.BlulumaDemo && email === 'demo') return BlulumaDemo.check(email, password) ? BlulumaDemo.enter() : toast('demo / 1234');
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast(rs('au_bademail'));
     if (password.length < 6) return toast(rs('au_shortpw'));
     A.email = email; S._lastEmail = email; A.busy = true; render();

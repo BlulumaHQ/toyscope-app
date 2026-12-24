@@ -2,6 +2,7 @@
 
 新的放最上面。格式：`- YYYY-MM-DD：決定內容（為什麼）`。資料來源：git commit 訊息（repo 沒有 README 或 CLAUDE.md）。
 
+- 2026-12-24：加 demo 帳號 `demo` / `1234`（登入框或 `?demo=1`）：開啟就有虛構範例資料，只在該分頁、重新整理就還原，不連資料庫、不動到真實帳號（Sony：所有 App 都要能隨時給客人看）。密碼是公開的，範例資料不准放真人資料。共用檔 `demo-mode.js` 的原始檔在 sony-knowledge-base/tools/demo-mode/。
 - 2026-12-22：新的 Loading page（品牌藍底、掃描框框住 logo、黃色進度條；載入完立刻淡出，已登入者最多等 2.5 秒）；real.js 移到 Loading 之後載入，不再白屏；加 iOS 啟動圖與 Android 啟動底色。Sony 12-22 同意上線（「全部都要做好」），經 PR #1 合併。
 - 2026-12-12：phone frame 調整成短筆電視窗也放得下，Saved folders 網格不再溢出，「See all」點擊區放大。
 - 2026-12-08：登入預設改為 email + 密碼（立即建立帳號，不需驗證碼），email 驗證碼保留為備援。
