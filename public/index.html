@@ -1006,6 +1006,8 @@ const RS2={
  "it_stopsell":["Stop selling", "停止出售", "停止出售", "出品を取り下げる", "판매 중지", "Retirer de la vente", "Dejar de vender"],
  "t_unlisted":["Removed from For sale", "已從出售中移除", "已从在售中移除", "販売中から削除しました", "판매 중에서 삭제했어요", "Retiré de la vente", "Quitado de En venta"],
  "it_counts":["Counts toward “What I own”", "計入「我擁有的」", "计入“我拥有的”", "「持っているもの」に加算されます", "‘내가 가진 것’에 포함돼요", "Compte dans « Ce que je possède »", "Cuenta en «Lo que tengo»"],
+ "tab_show":["Showcase", "展示櫃", "展示柜", "ショーケース", "쇼케이스", "Vitrine", "Vitrina"],
+ "tab_market":["Marketplace", "市集", "市集", "マーケット", "마켓", "Marché", "Mercado"],
  "it_showset":["Showcase settings", "Showcase 設定", "Showcase 设置", "Showcase の設定", "Showcase 설정", "Réglages Showcase", "Ajustes de Showcase"],
  "it_stopshare":["Stop sharing", "停止分享", "停止分享", "シェアをやめる", "공유 중단", "Arrêter le partage", "Dejar de compartir"],
  "t_onlyyou":["Only you can see it now", "現在只有你看得到", "现在只有你看得到", "今は自分だけに表示されます", "이제 나만 볼 수 있어요", "Vous seul pouvez le voir", "Ahora solo lo ves tú"],
@@ -1404,7 +1406,7 @@ SCR.notifs=()=>{S.unread=false;return `<div class="hdr"><h1>Activity</h1></div><
  <div class="pad muted xs" style="padding-top:14px">Messages from buyers arrive by email. Your address stays hidden.</div>`};
 S.bg=LS.get('bg',0);
 S.homeTab=LS.get('homeTab','show');
-const homeTabs=()=>`<div class="htabs"><button class="${S.homeTab!=='market'?'on':''}" onclick="setHome('show')">Showcase</button><button class="${S.homeTab==='market'?'on':''}" onclick="setHome('market')">Marketplace</button></div>`;
+const homeTabs=()=>`<div class="htabs"><button class="${S.homeTab!=='market'?'on':''}" onclick="setHome('show')">${rs('tab_show')}</button><button class="${S.homeTab==='market'?'on':''}" onclick="setHome('market')">${rs('tab_market')}</button></div>`;
 function setHome(t){if(S.homeTab===t){const sc=$('screen');if(sc)sc.scrollTo({top:0,behavior:'smooth'});return}S.homeTab=t;LS.set('homeTab',t);render(true)}
 function marketHTML(){
  const q=(S.q||'').toLowerCase().trim();
