@@ -31,15 +31,20 @@
     var o = Storage.prototype[f]; Storage.prototype[f] = function () { return this === real ? mem[f].apply(mem, arguments) : o.apply(this, arguments); };
   });
   var T = { zh: ['示範資料', '離開'], hans: ['示范数据', '离开'], ja: ['デモデータ', '終了'], ko: ['데모 데이터', '나가기'], fr: ['Données de démo', 'Quitter'], es: ['Datos de demo', 'Salir'], en: ['Sample data', 'Exit demo'] };
+  var pick = function () {
+    var l = ((document.documentElement.lang || navigator.language) + '').toLowerCase();
+    return /^zh-(cn|hans|sg)/.test(l) ? T.hans : T[l.slice(0, 2)] || T.en;
+  };
   var draw = function () {
-    var b = document.createElement('div'), l = ((document.documentElement.lang || navigator.language) + '').toLowerCase();
-    var t = /^zh-(cn|hans|sg)/.test(l) ? T.hans : T[l.slice(0, 2)] || T.en;
+    var b = document.createElement('div'), t = pick();
     b.id = 'bla-demo'; b.setAttribute('role', 'status');
     b.style.cssText = 'position:fixed;z-index:2147482000;left:8px;bottom:calc(84px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:center;background:#141b24;color:#fff;border-radius:10px;padding:4px 6px 4px 12px;box-shadow:0 0 0 1px rgba(255,255,255,.35);font:600 13px/1.3 system-ui,"Noto Sans TC",sans-serif;white-space:nowrap';
     b.appendChild(document.createTextNode(t[0]));
     var x = document.createElement('button'); x.type = 'button'; x.textContent = t[1]; x.onclick = D.exit;
     x.style.cssText = 'all:unset;cursor:pointer;padding:4px 8px;text-decoration:underline;text-underline-offset:2px;font:inherit;color:#fff';
     b.appendChild(x); document.body.appendChild(b);
+    /* follow the app when its language is switched */
+    new MutationObserver(function () { var n = pick(); b.firstChild.nodeValue = n[0]; x.textContent = n[1]; }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   };
   var go = function () { setTimeout(draw, 400); };
   document.body ? go() : document.addEventListener('DOMContentLoaded', go);
