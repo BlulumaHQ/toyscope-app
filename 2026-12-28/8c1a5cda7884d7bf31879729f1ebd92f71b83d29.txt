@@ -1,0 +1,13 @@
+repo: BlulumaHQ/toyscope-app
+commit: 8c1a5cda7884d7bf31879729f1ebd92f71b83d29
+tree: 7881b058f8411e4e583415e8f7fa9e85c6fbdb9d
+commit_time: 2026-12-28T14:49:43-07:00
+recorded_utc: 2026-12-28T21:57:21Z
+run: https://github.com/BlulumaHQ/toyscope-app/actions/runs/52392950122
+message: docs: update STATUS and CHECKS for the copy-link, paywall and demo label fixes
+files:
+   CHECKS.md | 3 +++
+   STATUS.md | 4 ++--
+   2 files changed, 5 insertions(+), 2 deletions(-)
+screenshots_sha256 (app.toyscope.app, taken after this push):
+  43cf6a516b5770e73ef0e12130814cc1df510e76db18c57749fb923355766598  home.jpg
