@@ -30,3 +30,5 @@
 
 ## 早期（日期不明）
 - 無。
+
+- 2026-12-28：準備從 Netlify 搬到 Cloudflare（branch `cloudflare-move`）。Worker 入口是 `worker/index.js`，API／表單程式沿用 `netlify/` 裡同一份檔案，不寫第二份。domain 還沒切換。
