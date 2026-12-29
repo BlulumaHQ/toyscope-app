@@ -1,0 +1,15 @@
+repo: BlulumaHQ/toyscope-app
+commit: c6d439e5bcaca809ac171ea9982926f44c6262fc
+tree: 9313162fc9b8628cf85b0690705b47047e02fd9e
+commit_time: 2026-12-29T00:45:33-07:00
+recorded_utc: 2026-12-29T07:49:20Z
+run: https://github.com/BlulumaHQ/toyscope-app/actions/runs/52475499706
+message: Move app.toyscope.app to Cloudflare Workers [skip netlify]
+files:
+   .gitignore      |  4 ++++
+   DECISIONS.md    |  2 ++
+   worker/index.js | 47 +++++++++++++++++++++++++++++++++++++++++++++++
+   wrangler.jsonc  | 24 ++++++++++++++++++++++++
+   4 files changed, 77 insertions(+)
+screenshots_sha256 (app.toyscope.app, taken after this push):
+  43cf6a516b5770e73ef0e12130814cc1df510e76db18c57749fb923355766598  home.jpg
