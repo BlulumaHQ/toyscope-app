@@ -35,10 +35,18 @@
     var l = ((document.documentElement.lang || navigator.language) + '').toLowerCase();
     return /^zh-(cn|hans|sg)/.test(l) ? T.hans : T[l.slice(0, 2)] || T.en;
   };
+  /* Bottom-left above the tab bar when there is one; on screens without a tab bar (e.g. the scan result,
+     whose buttons sit at the bottom) it moves to the top centre so it never covers a control. */
+  var place = function (b) {
+    if (!b) b = document.getElementById('bla-demo'); if (!b) return;
+    if (document.querySelector('.nav')) { b.style.top = ''; b.style.left = '8px'; b.style.transform = ''; b.style.bottom = 'calc(84px + env(safe-area-inset-bottom,0px))'; }
+    else { b.style.bottom = ''; b.style.left = '50%'; b.style.transform = 'translateX(-50%)'; b.style.top = 'calc(8px + env(safe-area-inset-top,0px))'; }
+  };
   var draw = function () {
     var b = document.createElement('div'), t = pick();
     b.id = 'bla-demo'; b.setAttribute('role', 'status');
-    b.style.cssText = 'position:fixed;z-index:2147482000;left:8px;bottom:calc(84px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:center;background:#141b24;color:#fff;border-radius:10px;padding:4px 6px 4px 12px;box-shadow:0 0 0 1px rgba(255,255,255,.35);font:600 13px/1.3 system-ui,"Noto Sans TC",sans-serif;white-space:nowrap';
+    b.style.cssText = 'position:fixed;z-index:2147482000;display:flex;gap:10px;align-items:center;background:#141b24;color:#fff;border-radius:10px;padding:4px 6px 4px 12px;box-shadow:0 0 0 1px rgba(255,255,255,.35);font:600 13px/1.3 system-ui,"Noto Sans TC",sans-serif;white-space:nowrap';
+    place(b);
     b.appendChild(document.createTextNode(t[0]));
     var x = document.createElement('button'); x.type = 'button'; x.textContent = t[1]; x.onclick = D.exit;
     x.style.cssText = 'all:unset;cursor:pointer;padding:4px 8px;text-decoration:underline;text-underline-offset:2px;font:inherit;color:#fff';
@@ -46,6 +54,11 @@
     /* follow the app when its language is switched */
     new MutationObserver(function () { var n = pick(); b.firstChild.nodeValue = n[0]; x.textContent = n[1]; }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   };
-  var go = function () { setTimeout(draw, 400); };
+  var go = function () {
+    setTimeout(draw, 400);
+    /* the app re-renders its screens in place: re-check the position when the tab bar comes or goes */
+    var raf = 0; new MutationObserver(function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; place(); }); })
+      .observe(document.body, { childList: true, subtree: true });
+  };
   document.body ? go() : document.addEventListener('DOMContentLoaded', go);
 })();
