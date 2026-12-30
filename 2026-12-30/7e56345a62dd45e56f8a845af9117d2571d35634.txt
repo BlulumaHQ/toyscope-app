@@ -1,0 +1,13 @@
+repo: BlulumaHQ/toyscope-app
+commit: 7e56345a62dd45e56f8a845af9117d2571d35634
+tree: 46c10d52fca7102c4d473acffc5eb1e99c5d275e
+commit_time: 2026-12-30T02:48:27-07:00
+recorded_utc: 2026-12-30T09:52:10Z
+run: https://github.com/BlulumaHQ/toyscope-app/actions/runs/52724528001
+message: feat: series progress on the Saved tab, with a goal the collector sets (7 languages)
+files:
+   public/collection.js | 62 ++++++++++++++++++++++++++++++++++++++++++++++++++++
+   public/index.html    |  4 ++++
+   2 files changed, 66 insertions(+)
+screenshots_sha256 (app.toyscope.app, taken after this push):
+  43cf6a516b5770e73ef0e12130814cc1df510e76db18c57749fb923355766598  home.jpg
