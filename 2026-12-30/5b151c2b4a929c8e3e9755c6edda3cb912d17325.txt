@@ -1,0 +1,14 @@
+repo: BlulumaHQ/toyscope-app
+commit: 5b151c2b4a929c8e3e9755c6edda3cb912d17325
+tree: fa001cea598336e628fd88f7072349cb48640fc1
+commit_time: 2026-12-30T10:33:21-07:00
+recorded_utc: 2026-12-30T17:37:06Z
+run: https://github.com/BlulumaHQ/toyscope-app/actions/runs/52803482520
+message: fix: save the "What I own" switch to the database
+files:
+   STATUS.md         |  1 -
+   public/index.html |  3 ++-
+   public/live.js    | 18 ++++++++++++++++++
+   3 files changed, 20 insertions(+), 2 deletions(-)
+screenshots_sha256 (app.toyscope.app, taken after this push):
+  43cf6a516b5770e73ef0e12130814cc1df510e76db18c57749fb923355766598  home.jpg
