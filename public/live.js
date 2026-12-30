@@ -399,6 +399,24 @@
     if (error) toast(errMsg(error));
   };
 
+  // "What I own" switch: one write per toy at a time, so the last switch position wins
+  const ownRuns = {};
+  L.itemOwned = async function (id, before) {
+    const it = item(id); if (!it || !me || it.owner !== 'me') return;
+    if (ownRuns[id]) { ownRuns[id].again = true; return; } // the running save picks up the new position
+    const run = (ownRuns[id] = { again: false });
+    let saved = before, v, error;
+    do {
+      run.again = false;
+      v = !!it.owned;
+      const r = await sb.from('items').update({ owned: v }).eq('id', id).select('id');
+      error = r.error || (r.data && r.data.length ? null : {});
+      if (!error) saved = v;
+    } while (!!it.owned !== v || (error && run.again)); // switched again meanwhile: save the latest
+    delete ownRuns[id];
+    if (error) { it.owned = saved; keepScroll(); toast(rs('e_save', { e: errMsg(error) })); }
+  };
+
   L.itemPin = async function (id) {
     const it = item(id); if (!it || !me || it.owner !== 'me') return false;
     const { data, error } = await sb.from('items').update({ ai: rowFrom(it).ai }).eq('id', id).select('id');
