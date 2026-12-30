@@ -1,0 +1,16 @@
+repo: BlulumaHQ/toyscope-app
+commit: 83b43889a29ddcd49d2e443a79f96352d8a2e8f7
+tree: 140905be69f5ee76a57202d9e2c69c12b847ed30
+commit_time: 2026-12-30T02:53:06-07:00
+recorded_utc: 2026-12-30T10:00:27Z
+run: https://github.com/BlulumaHQ/toyscope-app/actions/runs/52725268304
+message: feat: collection badges Series Expert, Mint Keeper and Rare Find (7 languages)
+files:
+   CHECKS.md            |  1 +
+   DECISIONS.md         |  1 +
+   STATUS.md            |  4 +++-
+   public/collection.js | 33 +++++++++++++++++++++++++++++++++
+   public/index.html    |  3 ++-
+   5 files changed, 40 insertions(+), 2 deletions(-)
+screenshots_sha256 (app.toyscope.app, taken after this push):
+  43cf6a516b5770e73ef0e12130814cc1df510e76db18c57749fb923355766598  home.jpg
