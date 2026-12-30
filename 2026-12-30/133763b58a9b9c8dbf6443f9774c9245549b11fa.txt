@@ -1,0 +1,16 @@
+repo: BlulumaHQ/toyscope-app
+commit: 133763b58a9b9c8dbf6443f9774c9245549b11fa
+tree: e2215b53fa7943a9e06fc954eb5c84f1a8b5ac06
+commit_time: 2026-12-30T14:48:55-07:00
+recorded_utc: 2026-12-30T21:52:40Z
+run: https://github.com/BlulumaHQ/toyscope-app/actions/runs/52846905417
+message: feat: organic Trending row on top of Showcase (7 languages)
+files:
+   CHECKS.md         |  1 +
+   DECISIONS.md      |  1 +
+   STATUS.md         |  1 +
+   public/index.html | 22 ++++++++++++++++++++++
+   public/live.js    |  9 +++++----
+   5 files changed, 30 insertions(+), 4 deletions(-)
+screenshots_sha256 (app.toyscope.app, taken after this push):
+  33e17167f1a0e5b2302e3841a4574334b01d602298dd9c0fd37533637c8d1f9e  home.jpg
