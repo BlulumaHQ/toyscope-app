@@ -114,4 +114,37 @@
     const on = !!pinned(i);
     return `<div class="li" style="padding:14px 0 6px;border:0;cursor:pointer" role="switch" aria-checked="${on}" onclick="COL.pin('${i.id}',${!on})"><div class="grow"><div style="font-size:14.5px;font-weight:600">${tx(on ? 't_on' : 't_set')}</div><div class="muted xs">${tx('t_sub')}</div></div><div class="tog ${on ? 'on' : ''}"></div></div>`;
   };
+
+  /* ---------- collection badges (private, worked out on this screen from your own toys) ---------- */
+  const EXPERT = { share: 0.8, minGoal: 3 }, MINT_MIN = 3;
+  Object.assign(I, {
+    medal: '<circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/>',
+    box: '<path d="M12 3 4 7v10l8 4 8-4V7z"/><path d="M4 7l8 4 8-4M12 11v10"/>',
+    gem: '<path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18M9 9l3 11 3-11-3-5z"/>',
+  });
+  const BT = {
+    en: { b_h: 'Collection badges', b_private: 'Only you see these', b_got: 'Earned', ex: 'Series Expert', ex_d: 'Reach {p}% of a series goal you set (goal of {m} or more)', ex_got: '{s}: {n}/{goal}', ex_none: 'Set a goal on the Saved tab', mint: 'Mint Keeper', mint_d: '{m} or more of your toys rated Boxed (opened) or Mint in box', rare: 'Rare Find', rare_d: 'Own a toy the AI scan rated very rare or grail' },
+    zh: { b_h: '收藏徽章', b_private: '只有你看得到', b_got: '已獲得', ex: '系列專家', ex_d: '某系列達到你自設目標的 {p}%（目標至少 {m} 件）', ex_got: '{s}：{n}/{goal}', ex_none: '到「已儲存」分頁設定目標', mint: '盒況守護者', mint_d: '{m} 件以上的玩具盒況為「有盒（已拆）」或「全新未拆」', rare: '稀有發現', rare_d: '擁有一件 AI 掃描判定為非常稀有或聖杯級的玩具' },
+    'zh-Hans': { b_h: '收藏徽章', b_private: '只有你看得到', b_got: '已获得', ex: '系列专家', ex_d: '某系列达到你自设目标的 {p}%（目标至少 {m} 件）', ex_got: '{s}：{n}/{goal}', ex_none: '到“已保存”分页设定目标', mint: '盒况守护者', mint_d: '{m} 件以上的玩具盒况为“有盒（已拆）”或“全新未拆”', rare: '稀有发现', rare_d: '拥有一件 AI 扫描判定为非常稀有或圣杯级的玩具' },
+    ja: { b_h: 'コレクションバッジ', b_private: '自分だけに表示', b_got: '獲得済み', ex: 'シリーズ達人', ex_d: '自分で決めたシリーズ目標の {p}% に到達（目標は {m} 点以上）', ex_got: '{s}：{n}/{goal}', ex_none: '「保存済み」タブで目標を設定', mint: '美品キーパー', mint_d: '状態が「箱付き・開封」か「未開封・美品」のおもちゃが {m} 点以上', rare: 'レア発見', rare_d: 'AI スキャンが非常に希少または聖杯級と判定したおもちゃを所有' },
+    ko: { b_h: '컬렉션 배지', b_private: '나에게만 보여요', b_got: '획득', ex: '시리즈 전문가', ex_d: '직접 정한 시리즈 목표의 {p}% 달성 (목표 {m}개 이상)', ex_got: '{s}: {n}/{goal}', ex_none: '‘저장됨’ 탭에서 목표를 설정하세요', mint: '민트 키퍼', mint_d: '상태가 ‘박스 있음 (개봉)’ 또는 ‘미개봉’인 장난감 {m}개 이상', rare: '희귀템 발견', rare_d: 'AI 스캔이 매우 희귀 또는 성배급으로 판정한 장난감 보유' },
+    fr: { b_h: 'Badges de collection', b_private: 'Visibles par vous seul', b_got: 'Obtenu', ex: 'Expert d’une série', ex_d: 'Atteindre {p} % d’un objectif de série que vous avez fixé (objectif de {m} ou plus)', ex_got: '{s} : {n}/{goal}', ex_none: 'Fixez un objectif dans l’onglet Enregistrés', mint: 'Gardien du neuf', mint_d: '{m} jouets ou plus classés « En boîte (ouvert) » ou « Neuf en boîte »', rare: 'Trouvaille rare', rare_d: 'Posséder un jouet que le scan IA a jugé très rare ou graal' },
+    es: { b_h: 'Insignias de colección', b_private: 'Solo tú las ves', b_got: 'Conseguida', ex: 'Experto en serie', ex_d: 'Llegar al {p} % de una meta de serie que tú fijaste (meta de {m} o más)', ex_got: '{s}: {n}/{goal}', ex_none: 'Fija una meta en la pestaña Guardados', mint: 'Guardián del estado', mint_d: '{m} o más juguetes en «En caja (abierto)» o «Nuevo en caja»', rare: 'Hallazgo raro', rare_d: 'Tener un juguete que el escaneo de IA calificó como muy raro o grial' },
+  };
+  Object.keys(BT).forEach((l) => Object.assign(TX[l], BT[l]));
+
+  const rarityOf = (i) => i.rarity || (i.ai || {}).rarity || (i.res || {}).rarity;
+  C.badges = () => {
+    const own = C.owned();
+    const goalSeries = C.series().filter((x) => x.goal >= EXPERT.minGoal).sort((a, b) => b.n / b.goal - a.n / a.goal);
+    const best = goalSeries[0];
+    const mint = own.filter((i) => +i.grade >= 4).length;
+    const rare = own.find((i) => ['very_rare', 'grail'].includes(rarityOf(i)));
+    return [
+      { k: 'ex', icon: 'medal', got: !!best && best.n / best.goal >= EXPERT.share, note: best ? tx('ex_got', { s: best.label, n: best.n, goal: best.goal }) : tx('ex_none'), d: tx('ex_d', { p: EXPERT.share * 100, m: EXPERT.minGoal }) },
+      { k: 'mint', icon: 'box', got: mint >= MINT_MIN, note: Math.min(mint, MINT_MIN) + '/' + MINT_MIN, d: tx('mint_d', { m: MINT_MIN }) },
+      { k: 'rare', icon: 'gem', got: !!rare, note: rare ? rare.name : '', d: tx('rare_d') },
+    ];
+  };
+  C.badgesHTML = () => `<div class="sec"><h3>${tx('b_h')}</h3><span class="muted xs">${tx('b_private')}</span></div><div class="list" style="margin-bottom:10px">${C.badges().map((b) => `<div class="cbadge ${b.got ? 'got' : ''}" data-badge="${b.k}"><div class="cbico">${ic(b.icon, 1.8, 'width="22" height="22"')}</div><div class="grow" style="min-width:0"><div class="row" style="justify-content:space-between;gap:8px"><b class="small">${tx(b.k)}</b>${b.got ? `<span class="cbgot">${tx('b_got')}</span>` : ''}</div><div class="muted xs">${b.d}</div>${b.note ? `<div class="xs" style="margin-top:2px;font-weight:600;overflow-wrap:anywhere">${esc(b.note)}</div>` : ''}</div></div>`).join('')}</div>`;
 })();

@@ -385,6 +385,7 @@ html,body{overflow-x:hidden;max-width:100%}
 .tdel{position:absolute;right:4px;top:4px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;display:grid;place-items:center}
 .tadd{width:100%;aspect-ratio:1;border:1.5px dashed var(--border);border-radius:14px;color:var(--muted);font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.tadd span{font-size:24px;font-weight:500;line-height:1}
 .tmini{width:44px;height:44px;border-radius:10px;overflow:hidden;flex:none;position:relative}
+.cbadge{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-bottom:1px solid var(--border)}.cbadge:last-child{border-bottom:0}.cbico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--surface2);color:var(--muted)}.cbadge.got .cbico{background:var(--accent);color:var(--onAccent)}.cbgot{font-size:11.5px;font-weight:700;color:var(--accent);flex:none}
 .bico{margin-left:3px;font-size:13px}.brow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.bchip{border:1px solid var(--border);background:var(--card);border-radius:99px;padding:4px 10px;font-size:12.5px;font-weight:600;color:var(--text);cursor:pointer;min-height:28px}
 
 /* tour + help (tour.js) */
@@ -2137,7 +2138,7 @@ SCR.me=()=>{const U=USERS.me;const al=ALBUMS.me;const sale=ITEMS.filter(i=>i.own
  <div style="margin-top:10px;font-weight:700">${esc(U.name)}</div><div class="muted small">${U.city}</div><div class="small" style="margin-top:4px">${esc(U.bio)}</div>
  ${badgeRow('me')}<div style="margin-top:8px">${U.collects.map(c=>`<span class="collect-tag">${esc(c)}</span>`).join('')}</div>
  <div class="row" style="margin:6px 0 14px"><button class="btn sm sec2" style="flex:1" onclick="editProfile()">${t('editprofile')}</button><button class="btn sm sec2" style="flex:1" onclick="shareSheet('me')">${t('shareprofile')}</button></div></div>
- ${window.COL?COL.levelHTML()+COL.treasureHTML('me'):''}
+ ${window.COL?COL.levelHTML()+COL.treasureHTML('me')+COL.badgesHTML():''}
  ${founderCard()}
  <div class="tabs">${[['album',rs('me_mycol')],['sale',t('forsale')+' · '+sale.length]].map(([k,l])=>`<button class="${(S.meTab==='sale'?'sale':'album')===k?'on':''}" onclick="S.meTab='${k}';render()">${l}</button>`).join('')}</div>
  ${S.meTab==='sale'?(sale.length?`<div class="grid2" style="padding-top:12px">${sale.map(tileHTML).join('')}</div>`:`<div class="empty">${rs('me_nosale')}</div>`)
