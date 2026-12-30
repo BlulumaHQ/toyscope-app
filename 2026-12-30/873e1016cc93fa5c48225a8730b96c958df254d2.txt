@@ -1,0 +1,14 @@
+repo: BlulumaHQ/toyscope-app
+commit: 873e1016cc93fa5c48225a8730b96c958df254d2
+tree: 850e56b42d9073edc54df6329530b3cd6b6cdf9b
+commit_time: 2026-12-30T02:50:04-07:00
+recorded_utc: 2026-12-30T09:56:28Z
+run: https://github.com/BlulumaHQ/toyscope-app/actions/runs/52724783721
+message: feat: collector level Lv.1-10 and up to 3 treasures pinned on the profile (7 languages)
+files:
+   public/collection.js | 55 ++++++++++++++++++++++++++++++++++++++++++++++++++++
+   public/index.html    |  8 ++++++++
+   public/live.js       |  7 +++++++
+   3 files changed, 70 insertions(+)
+screenshots_sha256 (app.toyscope.app, taken after this push):
+  43cf6a516b5770e73ef0e12130814cc1df510e76db18c57749fb923355766598  home.jpg
