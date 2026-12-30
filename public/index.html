@@ -371,6 +371,9 @@ select.field{appearance:none;-webkit-appearance:none;background-image:linear-gra
 .engine-pill i{width:7px;height:7px;border-radius:50%;background:var(--good);display:block}
 .hscroll{display:flex;gap:10px;overflow-x:auto;padding:4px 16px 12px;scrollbar-width:none}
 .hscroll::-webkit-scrollbar{display:none}
+.trcard{flex:none;width:140px;padding:0;text-align:left;font:inherit;color:inherit;display:flex;flex-direction:column;align-items:stretch}
+.trcard .art{width:100%;overflow:hidden}.trcard .art img{width:100%;height:100%;object-fit:cover}
+.trcard .meta{width:100%;min-width:0}.trcard .n b{color:var(--accent);margin-right:2px}
 .ccard{flex:none;width:150px;padding:14px;text-align:center}
 
 /* iOS zooms into any input under 16px and stays zoomed; keep inputs at 16px and never allow sideways scroll */
@@ -1078,6 +1081,9 @@ const RS2={
  "fl_btn":["Filter", "篩選", "筛选", "絞り込み", "필터", "Filtrer", "Filtrar"],
  "mk_grid":["Grid", "格狀檢視", "网格视图", "グリッド表示", "격자 보기", "Grille", "Cuadrícula"],
  "mk_list":["List", "清單檢視", "列表视图", "リスト表示", "목록 보기", "Liste", "Lista"],
+ "tr_h":["Trending", "熱門", "热门", "トレンド", "인기", "Tendances", "Tendencias"],
+ "tr_7":["Last 7 days", "最近 7 天", "最近 7 天", "過去7日間", "최근 7일", "7 derniers jours", "Últimos 7 días"],
+ "tr_30":["Last 30 days", "最近 30 天", "最近 30 天", "過去30日間", "최근 30일", "30 derniers jours", "Últimos 30 días"],
  "mk_all":["All for sale", "所有出售中", "全部在售", "販売中のすべて", "판매 중 전체", "Tout ce qui est à vendre", "Todo en venta"],
  "mk_none":["Nothing matches. Try another search or clear filters.", "找不到符合的結果。換個關鍵字或清除篩選。", "没有符合的结果。换个关键词或清除筛选。", "一致するものがありません。別の検索か、絞り込みの解除をお試しください。", "일치하는 항목이 없어요. 다른 검색어를 쓰거나 필터를 지워 보세요.", "Aucun résultat. Essayez une autre recherche ou effacez les filtres.", "No hay resultados. Prueba otra búsqueda o borra los filtros."],
  "mk_clearall":["Clear all", "全部清除", "全部清除", "すべて解除", "모두 지우기", "Tout effacer", "Borrar todo"],
@@ -1509,12 +1515,28 @@ function marketHTML(){
  <div class="${view==='grid'?'grid2':'list1'}">${body.join('')||`<div class="empty" style="grid-column:1/-1">${rs('mk_none')}<br><button class="btn sm" style="margin-top:10px" onclick="S.q='';S.discChip='All';S.flt={};render()">${rs('mk_clearall')}</button></div>`}</div>
  <div class="pad muted xs" style="padding:10px 16px 24px;text-align:center">${rs('mk_noaff')}</div>`}
 SCR.explore=()=>S.homeTab==='market'?marketHTML():showcaseHTML();
+/* Trending = organic only: likes in the window + saves x2, newest first on a tie. 7 days, widened to 30 when there is little.
+   Sensitive and blocked photos never appear here, whatever the viewer's settings (see the community rules). Max 3 per collector. */
+function trendingList(){const now=Date.now();const vis=u=>USERS[u]&&(u==='me'||!USERS[u].private);
+ const safe=x=>!['sensitive','prohibited'].includes(ratingOf(x))&&!((x&&x.shelf)||[]).some(id=>item(id)&&isSens(item(id)));const all=[];
+ if(window.TS_SERVER){const likes=(id,days)=>((S.likeAt||{})[id]||[]).filter(t=>now-t<days*864e5).length;
+  ITEMS.filter(i=>!i.demo&&(i.status==='public'||i.status==='sale')&&vis(i.owner)&&safe(i)).forEach(i=>all.push({user:i.owner,item:i,at:i.added*1000,saves:i.saves||0,likes:d=>likes(i.id,d)}));
+  Object.keys(ALBUMS).filter(u=>u!=='me'&&vis(u)&&!USERS[u].demo).forEach(u=>ALBUMS[u].filter(a=>a.img&&!a.hidden&&safe(a)).forEach(a=>all.push({user:u,album:a,at:Date.parse(a.at)||0,saves:0,likes:d=>likes(a.id,d)})))}
+ else{POSTS.filter(p=>vis(p.user)).forEach(p=>{const i=p.album?null:item(p.items[0]);if(!safe(i||p.album))return;all.push({user:p.user,item:i,album:p.album,at:now-tv(p.time)*6e4,saves:i?i.saves||0:0,likes:()=>p.likes||0})});
+  ITEMS.filter(i=>i.status==='sale'&&i.owner!=='me'&&vis(i.owner)&&safe(i)).forEach(i=>all.push({user:i.owner,item:i,at:now-864e5,saves:i.saves||0,likes:()=>0}))/* demo mode: sample toys carry no dates */}
+ const top=days=>{const n={};return all.map(e=>Object.assign({},e,{n:e.likes(days)})).filter(e=>e.n>0||now-e.at<days*864e5).sort((a,b)=>(b.n+2*b.saves)-(a.n+2*a.saves)||b.at-a.at).filter(e=>(n[e.user]=(n[e.user]||0)+1)<=3).slice(0,10)};
+ let days=7,list=top(7);if(list.length<4){days=30;list=top(30)}
+ return list.length<3?null:{days,list}}
+function trendingRow(){const T=trendingList();if(!T)return '';
+ return `<div class="trend"><div class="sec"><h3>${rs('tr_h')}</h3><span class="muted xs">${rs(T.days===7?'tr_7':'tr_30')}</span></div><div class="hscroll">${T.list.map((e,k)=>{const i=e.item,a=e.album,h='@'+esc(USERS[e.user].handle||'');const name=i?(i.title||i.name):a.cap;
+  return `<button class="tile trcard" onclick="${i?`openItem('${i.id}')`:`go('photo',{u:'${e.user}',id:'${a.id}'})`}"><div class="art">${i?pic(i):a.img?(USERS[e.user].demo?DM():'')+`<img src="${a.img}" alt="">`:a.scene?sceneArt(e.user,a.scene,a.id):item((a.shelf||[])[0])?pic(item(a.shelf[0])):''}</div><div class="meta"><div class="n"><b>${k+1}</b> ${name?esc(name):h}</div><div class="muted xs ell">${name?h:''}</div><div class="muted xs ell">${e.n?rs('fd_likes',{n:e.n.toLocaleString()}):e.saves?ic('bookmark',2,'width="12" height="12" style="vertical-align:-2px"')+' '+e.saves:'&nbsp;'}</div></div></button>`}).join('')}</div></div>`}
 function showcaseHTML(){if(!POSTS.length||POSTS[0].kind==='listing'&&!POSTS.some(p=>p.kind==='album'))buildFeed();
  const sale=ITEMS.filter(i=>i.status==='sale'&&i.owner!=='me'&&!isSens(i)).sort((a,b)=>(b.saves||0)-(a.saves||0));
  const saleRow=n=>{const its=sale.slice((n*6)%Math.max(sale.length,1)).concat(sale).slice(0,8);return its.length?`<div style="margin:4px 0 14px"><div class="sec" style="padding-top:6px"><h3>${rs('sc_now')}</h3><button class="link small" onclick="setHome('market')">${rs('sc_seeall')}</button></div><div class="hscroll">${its.map(i=>`<div style="flex:none;width:140px">${tileHTML(i)}</div>`).join('')}</div></div>`:''};
  const body=[];POSTS.forEach((p,k)=>{if(k>0&&k%12===0)body.push(saleRow(k/12));body.push(postHTML(p))});if(POSTS.length<12)body.push(saleRow(0));
  return `<div class="homebar"><div class="row" style="justify-content:space-between;margin-bottom:10px"><img class="logoimg" src="brand/toyscope-logo.svg" alt="ToyScope" style="height:28px"><button class="ib" onclick="pickScan()" aria-label="${t('scan')}">${ic('scan',2)}</button></div>${homeTabs()}</div>
  ${S.fp&&S.fp.tier&&!S.fp.confirmed?`<div style="padding-top:12px">${founderCard()}</div>`:''}
+ ${trendingRow()}
  ${newMembersRow()}
  <div class="pad muted small" style="padding-top:10px;padding-bottom:4px">${rs('sc_intro')}</div>
  ${body.join('')||`<div class="empty">${rs('sc_none')}</div>`}

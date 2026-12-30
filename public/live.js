@@ -103,12 +103,12 @@
   }
   // Real likes for real posts (shared toys + collection photos)
   async function loadLikes() {
-    const ids = [...ITEMS.filter((i) => i.db && i.status === 'public').map((i) => i.id)];
+    const ids = [...ITEMS.filter((i) => i.db && (i.status === 'public' || i.status === 'sale')).map((i) => i.id)];
     Object.keys(ALBUMS).forEach((u) => { if (USERS[u] && !USERS[u].demo) (ALBUMS[u] || []).forEach((a) => ids.push(a.id)); });
-    const ok = ids.filter(isUuid); S.likeCount = {};
+    const ok = ids.filter(isUuid); S.likeCount = {}; S.likeAt = {};
     for (let k = 0; k < ok.length; k += 150) {
-      const { data } = await sb.from('post_likes').select('target_id,user_id').in('target_id', ok.slice(k, k + 150));
-      (data || []).forEach((l) => { S.likeCount[l.target_id] = (S.likeCount[l.target_id] || 0) + 1; if (me && l.user_id === me.id) S.liked.add('f_' + l.target_id); });
+      const { data } = await sb.from('post_likes').select('target_id,user_id,created_at').in('target_id', ok.slice(k, k + 150));
+      (data || []).forEach((l) => { S.likeCount[l.target_id] = (S.likeCount[l.target_id] || 0) + 1; (S.likeAt[l.target_id] = S.likeAt[l.target_id] || []).push(Date.parse(l.created_at)); if (me && l.user_id === me.id) S.liked.add('f_' + l.target_id); });
     }
   }
   const _like = window.like;
@@ -645,6 +645,7 @@
       const U = USERS[t.user];
       if (!t.demo && U) { const { error } = await sb.from('blocks').insert({ user_id: me.id, blocked_id: U.uuid }); if (error && !/duplicate/i.test(error.message)) return toast(errMsg(error)); }
       for (let k = ITEMS.length - 1; k >= 0; k--) if (ITEMS[k].owner === t.user) ITEMS.splice(k, 1);
+      delete ALBUMS[t.user]; // their collection photos leave the feed and Trending too
       closeSheet(); S.stack = []; S.tab = 'explore'; buildFeed(); render(true); toast(rs('t_blocked'));
     });
   };
