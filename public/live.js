@@ -399,6 +399,13 @@
     if (error) toast(errMsg(error));
   };
 
+  L.itemPin = async function (id) {
+    const it = item(id); if (!it || !me || it.owner !== 'me') return false;
+    const { data, error } = await sb.from('items').update({ ai: rowFrom(it).ai }).eq('id', id).select('id');
+    if (error || !data || !data.length) { toast(error ? errMsg(error) : rs('e_generic')); return false; }
+    return true;
+  };
+
   /* ---------- profile, avatar, collection photos ---------- */
   L.avatar = async function (dataUrl) {
     if (!me) return;

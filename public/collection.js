@@ -59,4 +59,59 @@
     keepScroll();
     if (s !== '') toast(tx('g_done'));
   };
+
+  /* ---------- level (number of toys owned) and up to 3 treasures ---------- */
+  const LEVELS = [0, 3, 6, 10, 15, 25, 40, 60, 90, 130]; // toys needed for Lv.1 to Lv.10
+  const LT = {
+    en: { l_h: 'Collector level', l_n: 'Toys marked as yours: {n}', l_next: '{m} more to reach Lv.{lv}', l_max: 'Top level reached', t_h: 'Treasures', t_add: 'Add', t_pick: 'Choose a treasure', t_pick_p: 'Pin up to 3 of your toys to the top of your profile. Others only see a treasure if that toy is public or for sale.', t_none: 'No toys to add yet. Save a scan and mark it as yours.', t_set: 'Make it a treasure', t_on: 'Treasure', t_sub: 'Pinned to the top of your profile', t_full: 'You can have 3 treasures. Remove one first.', t_added: 'Added to treasures', t_removed: 'Removed from treasures', t_remove: 'Remove from treasures' },
+    zh: { l_h: '收藏等級', l_n: '標記為我擁有的玩具：{n} 件', l_next: '再 {m} 件升到 Lv.{lv}', l_max: '已達最高等級', t_h: '鎮櫃之寶', t_add: '加入', t_pick: '選一件鎮櫃之寶', t_pick_p: '最多 3 件，置頂在個人頁。只有公開或出售中的玩具，別人才看得到。', t_none: '還沒有可以加入的玩具。先掃描收藏，並標記為你擁有。', t_set: '設為鎮櫃之寶', t_on: '鎮櫃之寶', t_sub: '置頂在你的個人頁', t_full: '鎮櫃之寶最多 3 件，請先移除一件。', t_added: '已設為鎮櫃之寶', t_removed: '已從鎮櫃之寶移除', t_remove: '從鎮櫃之寶移除' },
+    'zh-Hans': { l_h: '收藏等级', l_n: '标记为我拥有的玩具：{n} 件', l_next: '再 {m} 件升到 Lv.{lv}', l_max: '已达最高等级', t_h: '镇柜之宝', t_add: '加入', t_pick: '选一件镇柜之宝', t_pick_p: '最多 3 件，置顶在个人页。只有公开或在售的玩具，别人才看得到。', t_none: '还没有可以加入的玩具。先扫描收藏，并标记为你拥有。', t_set: '设为镇柜之宝', t_on: '镇柜之宝', t_sub: '置顶在你的个人页', t_full: '镇柜之宝最多 3 件，请先移除一件。', t_added: '已设为镇柜之宝', t_removed: '已从镇柜之宝移除', t_remove: '从镇柜之宝移除' },
+    ja: { l_h: 'コレクターレベル', l_n: '所有しているおもちゃ：{n} 点', l_next: 'あと {m} 点で Lv.{lv}', l_max: '最高レベルです', t_h: 'お宝', t_add: '追加', t_pick: 'お宝を選ぶ', t_pick_p: '最大 3 点をプロフィールの上部に固定できます。他の人に見えるのは公開中または販売中のものだけです。', t_none: '追加できるおもちゃがまだありません。スキャンを保存して「所有」にしてください。', t_set: 'お宝にする', t_on: 'お宝', t_sub: 'プロフィールの上部に固定中', t_full: 'お宝は 3 点までです。先に 1 点外してください。', t_added: 'お宝に追加しました', t_removed: 'お宝から外しました', t_remove: 'お宝から外す' },
+    ko: { l_h: '컬렉터 레벨', l_n: '내 소유로 표시한 장난감: {n}개', l_next: '{m}개 더 모으면 Lv.{lv}', l_max: '최고 레벨이에요', t_h: '대표 보물', t_add: '추가', t_pick: '대표 보물 고르기', t_pick_p: '최대 3개를 프로필 상단에 고정해요. 공개 또는 판매 중인 것만 다른 사람에게 보여요.', t_none: '아직 추가할 장난감이 없어요. 스캔을 저장하고 내 소유로 표시하세요.', t_set: '대표 보물로 지정', t_on: '대표 보물', t_sub: '프로필 상단에 고정됨', t_full: '대표 보물은 3개까지예요. 먼저 하나를 빼세요.', t_added: '대표 보물에 추가했어요', t_removed: '대표 보물에서 뺐어요', t_remove: '대표 보물에서 빼기' },
+    fr: { l_h: 'Niveau de collectionneur', l_n: 'Jouets marqués comme à vous : {n}', l_next: 'Encore {m} pour atteindre Lv.{lv}', l_max: 'Niveau maximal atteint', t_h: 'Trésors', t_add: 'Ajouter', t_pick: 'Choisir un trésor', t_pick_p: 'Épinglez jusqu’à 3 jouets en haut de votre profil. Les autres ne voient que ceux qui sont publics ou en vente.', t_none: 'Aucun jouet à ajouter pour l’instant. Enregistrez un scan et indiquez qu’il est à vous.', t_set: 'Ajouter aux trésors', t_on: 'Trésor', t_sub: 'Épinglé en haut de votre profil', t_full: '3 trésors au maximum. Retirez-en un d’abord.', t_added: 'Ajouté aux trésors', t_removed: 'Retiré des trésors', t_remove: 'Retirer des trésors' },
+    es: { l_h: 'Nivel de coleccionista', l_n: 'Juguetes marcados como tuyos: {n}', l_next: 'Faltan {m} para Lv.{lv}', l_max: 'Nivel máximo alcanzado', t_h: 'Tesoros', t_add: 'Añadir', t_pick: 'Elige un tesoro', t_pick_p: 'Fija hasta 3 juguetes en la parte superior de tu perfil. Los demás solo ven los que son públicos o están en venta.', t_none: 'Aún no hay juguetes para añadir. Guarda un escaneo y márcalo como tuyo.', t_set: 'Marcar como tesoro', t_on: 'Tesoro', t_sub: 'Fijado arriba en tu perfil', t_full: 'Puedes tener 3 tesoros. Quita uno primero.', t_added: 'Añadido a tus tesoros', t_removed: 'Quitado de tus tesoros', t_remove: 'Quitar de tesoros' },
+  };
+  Object.keys(LT).forEach((l) => Object.assign(TX[l], LT[l]));
+
+  C.level = (n) => {
+    const lv = LEVELS.filter((x) => n >= x).length;
+    return { lv, from: LEVELS[lv - 1], next: LEVELS[lv] ?? null };
+  };
+  C.levelHTML = () => {
+    const n = C.owned().length, L = C.level(n);
+    return `<div class="pad" style="margin-bottom:6px"><div class="card lvcard"><div class="row" style="justify-content:space-between;align-items:baseline;gap:10px"><div><div class="muted xs" style="font-weight:600">${tx('l_h')}</div><div class="lvnum">Lv.${L.lv}</div></div><div class="muted xs" style="text-align:right">${tx('l_n', { n })}<br>${L.next ? tx('l_next', { m: L.next - n, lv: L.lv + 1 }) : tx('l_max')}</div></div>${L.next ? bar(n - L.from, L.next - L.from) : bar(1, 1)}</div></div>`;
+  };
+
+  const pinned = (i) => +((i.ai || {})._pin || 0);
+  C.treasures = (who) => (who === 'me' ? C.owned() : ITEMS.filter((i) => i.owner === who && i.owned && (i.status === 'public' || i.status === 'sale')))
+    .filter(pinned).sort((a, b) => pinned(a) - pinned(b)).slice(0, 3);
+  C.treasureHTML = (who) => {
+    const mine = who === 'me', list = C.treasures(who);
+    if (!mine && !list.length) return '';
+    const tile = (i) => `<div class="tslot"><div class="art" onclick="openItem('${i.id}')">${pic(i)}${mine ? `<button class="tdel" aria-label="${tx('t_remove')}" onclick="event.stopPropagation();COL.pin('${i.id}',false)">${ic('x', 2.4, 'width="14" height="14"')}</button>` : ''}</div><div class="tname">${esc(i.name)}</div></div>`;
+    const empty = mine ? `<div class="tslot"><button class="tadd" onclick="need(COL.pickSheet)"><span aria-hidden="true">+</span>${tx('t_add')}</button></div>`.repeat(3 - list.length) : '';
+    return `<div class="sec"><h3>${tx('t_h')}</h3><span class="muted xs">${list.length}/3</span></div><div class="tgrid">${list.map(tile).join('')}${empty}</div>`;
+  };
+  C.pickSheet = () => {
+    sheet(() => {
+      const list = C.owned().filter((i) => !pinned(i));
+      return `<h3>${tx('t_pick')}</h3><div class="muted small" style="margin-bottom:10px">${tx('t_pick_p')}</div>${list.length ? `<div class="list" style="margin:0;max-height:46vh;overflow-y:auto">${list.map((i) => `<div class="li" onclick="closeSheet();COL.pin('${i.id}',true)"><div class="art tmini">${pic(i)}</div><span class="grow small" style="font-weight:600;min-width:0">${esc(i.name)}</span></div>`).join('')}</div>` : `<div class="muted small">${tx('t_none')}</div>`}<button class="btn sec2 full" style="margin-top:12px" onclick="closeSheet()">${rs('cancel')}</button>`;
+    });
+  };
+  C.pin = async (id, on) => {
+    const i = item(id);
+    if (!i || i.owner !== 'me') return;
+    if (on && C.treasures('me').length >= 3) return toast(tx('t_full'));
+    const before = (i.ai || {})._pin;
+    i.ai = Object.assign({}, i.ai, { _pin: on ? Date.now() : 0 });
+    keepScroll();
+    // signed in: stored with the toy (items.ai), so it follows the account; otherwise it stays in this session
+    if (window.LIVE && LIVE.itemPin && !(await LIVE.itemPin(id))) { i.ai._pin = before || 0; keepScroll(); return; }
+    toast(tx(on ? 't_added' : 't_removed'));
+  };
+  C.itemToggleHTML = (i) => {
+    if (i.owner !== 'me' || !C.owned().includes(i)) return '';
+    const on = !!pinned(i);
+    return `<div class="li" style="padding:14px 0 6px;border:0;cursor:pointer" role="switch" aria-checked="${on}" onclick="COL.pin('${i.id}',${!on})"><div class="grow"><div style="font-size:14.5px;font-weight:600">${tx(on ? 't_on' : 't_set')}</div><div class="muted xs">${tx('t_sub')}</div></div><div class="tog ${on ? 'on' : ''}"></div></div>`;
+  };
 })();
